@@ -1,0 +1,208 @@
+# banglakit parity inputs. Written by the banglakit authors (Apache-2.0); no text from csebuetnlp/normalizer.
+# Columns: id, category, input, note. Lines starting with # are comments.
+# Fields contain no tab or newline. The reader must unescape the input field: \n -> LF, \r -> CR, \t -> TAB, \\ -> backslash.
+# Inputs may contain invisible characters (ZWJ, ZWNJ, ZWSP, BOM, NBSP, U+2028, ...) written literally; the note says which.
+# Split records on LF only (Python: iterate the file or split on LF; do NOT use str.splitlines(), it splits on U+2028).
+id	category	input	note
+clean-001	clean	আমি বাংলায় কথা বলি।	plain bn sentence with composed য়
+clean-002	clean	বাংলাদেশের রাজধানী ঢাকা।	bn-BD place name
+clean-003	clean	কলকাতা পশ্চিমবঙ্গের রাজধানী।	bn-IN place name
+clean-004	clean	সরকারি অফিস আজ বন্ধ থাকবে।	bn-BD spelling সরকারি
+clean-005	clean	সরকারী দপ্তর আজ খোলা।	bn-IN/older spelling সরকারী
+clean-006	clean	ছাত্ররা পরীক্ষার জন্য তৈরি হচ্ছে।	conjuncts ত্র ক্ষ
+clean-007	clean	তিনি বললেন, "আগামীকাল দেখা হবে।"	ASCII quotes already
+clean-008	clean	উৎসবের দিনে সবাই আনন্দিত।	khanda ta U+09CE already
+clean-009	clean	র‍্যাব সদর দপ্তর	correct ra+ZWJ+hasanta+ya
+clean-010	clean	চাঁদ উঠেছে, ফুল ফুটেছে।	candrabindu in correct order
+clean-011	clean	দুঃখ আর সুখ মিলেই জীবন।	visarga
+clean-012	clean	Hello world, this is English only.	ASCII only
+clean-013	clean		empty input
+clean-014	clean	স্কুলে যাওয়ার পথে বৃষ্টি নামল।	য় composed, ৃ
+clean-015	clean	অক্টোবর মাসে পূজা হয়।	bn-IN context
+form-001	form	কোন	decomposed o-kar (e-kar + aa) -> কোন
+form-002	form	কৌশল	decomposed au-kar (e-kar + au length mark) -> কৌশল
+form-003	form	মোবাইল ফোন	two decomposed o-kar
+form-004	form	দোকান থেকে বোতল কিনলাম।	decomposed o-kar in sentence
+form-005	form	মৌমাছি	decomposed au-kar মৌমাছি
+form-006	form	ক়্	virama before nukta -> canonical order nukta first
+form-007	form	ＡＢＣ １２３	full-width Latin and digits (NFKC folds)
+form-008	form	ﬁle ﬂow	Latin ligatures (NFKC folds)
+form-009	form	x² + y³	superscripts (NFKC folds)
+form-010	form	দাম ½ কেজি	vulgar fraction (NFKC folds)
+form-011	form	Brand™ নতুন পণ্য	trade mark sign (NFKC -> TM; emoji predicate check)
+form-012	form	অামি	decomposed independent aa (Unicode Table 12-11: do not use)
+form-013	form	ঋৃ	decomposed vocalic rr (Table 12-11)
+form-014	form	উা	Kokborok ua: valid, must stay
+khanda_ta-001	khanda_ta	উত্‍সব	old encoding ta+hasanta+ZWJ -> ৎ
+khanda_ta-002	khanda_ta	হঠাত্‍	word-final old khanda ta
+khanda_ta-003	khanda_ta	ভবিষ্যত্‍ ভাবনা	old khanda ta before space
+khanda_ta-004	khanda_ta	সত্‍ মানুষ	সৎ old encoding
+khanda_ta-005	khanda_ta	বিদ্যুত্‍ চলে গেছে।	বিদ্যুৎ old encoding
+khanda_ta-006	khanda_ta	চমৎকার	khanda ta already U+09CE
+khanda_ta-007	khanda_ta	উত্তর	ta+hasanta+ta conjunct, must stay
+khanda_ta-008	khanda_ta	ত্‌ত	explicit hasanta via ZWNJ, must stay
+khanda_ta-009	khanda_ta	হঠাত্	visible hasanta, no joiner, must stay
+khanda_ta-010	khanda_ta	উত্‍‍সব	old khanda ta with doubled ZWJ (idempotence)
+khanda_ta-011	khanda_ta	উত্​‍সব	ZWSP inside old khanda ta (idempotence)
+khanda_ta-012	khanda_ta	মহত্‍ ব্যক্তি	মহৎ old encoding
+khanda_ta-013	khanda_ta	त्‍	Devanagari ta half form, must stay
+khanda_ta-014	khanda_ta	জগত্‍বাসী	old khanda ta before ba
+zero_width-001	zero_width	বাং​লা	ZWSP inside word
+zero_width-002	zero_width	﻿বাংলা	leading BOM
+zero_width-003	zero_width	বাংলা﻿ ভাষা	BOM mid text
+zero_width-004	zero_width	শব্দ⁠গুলো	word joiner
+zero_width-005	zero_width	দীর্ঘ­শব্দ	soft hyphen
+zero_width-006	zero_width	র‍্যাংকিং	ra+ZWJ+hasanta+ya, keep
+zero_width-007	zero_width	র‌্যাব	ra+ZWNJ+hasanta+ya (Bijoy converter style), kept as is
+zero_width-008	zero_width	ক্‌ষ	ZWNJ shows explicit hasanta, keep
+zero_width-009	zero_width	ক্‌‌ষ	doubled ZWNJ collapses to one
+zero_width-010	zero_width	র‍‍্যাব	doubled ZWJ collapses to one
+zero_width-011	zero_width	 ‍ক	stray ZWJ after space
+zero_width-012	zero_width	কথা‍ 	stray ZWJ before space
+zero_width-013	zero_width	abc‍def	ZWJ between Latin letters
+zero_width-014	zero_width	क्‍ष	Devanagari half form ZWJ, keep
+zero_width-015	zero_width	আমি​যাই	ZWSP as word break between Bengali words
+zero_width-016	zero_width	ক‍্য	ZWJ before ya-phalaa after non-ra (allowed), keep
+zero_width-017	zero_width	কা‍ক	ZWJ after vowel sign, kept by rule a
+zero_width-018	zero_width	ক‍‌ষ	mixed ZWJ+ZWNJ run
+zero_width-019	zero_width	​​​	only ZWSPs
+zero_width-020	zero_width	ᳵ‌ক	jihvamuliya + ZWNJ + ka (Unicode ch.12)
+zero_width-021	zero_width	শুভ​নববর্ষ​২০২৬	several ZWSP
+sign_order-001	sign_order	কঁা	candrabindu before aa-kar -> কাঁ
+sign_order-002	sign_order	চঁাদ	candrabindu before kar চাঁদ
+sign_order-003	sign_order	গঁায়ে	গাঁয়ে typed wrong
+sign_order-004	sign_order	বঁাশি	বাঁশি typed wrong
+sign_order-005	sign_order	কঁো	candrabindu before decomposed o-kar
+sign_order-006	sign_order	কেঁা	candrabindu between halves of o-kar (F1)
+sign_order-007	sign_order	যা়	nukta after aa-kar
+sign_order-008	sign_order	ডি়	nukta after i-kar
+sign_order-009	sign_order	কাা	duplicate aa-kar
+sign_order-010	sign_order	দেে	duplicate e-kar
+sign_order-011	sign_order	ক্্	duplicate hasanta
+sign_order-012	sign_order	কঁঁ	duplicate candrabindu
+sign_order-013	sign_order	রংং	duplicate anusvara
+sign_order-014	sign_order	দুঃঃখ	duplicate visarga
+sign_order-015	sign_order	য়়	duplicate nukta
+sign_order-016	sign_order	কিা	two different vowel signs, ambiguous, keep
+sign_order-017	sign_order	কেু	two different vowel signs, ambiguous, keep
+sign_order-018	sign_order	বাংলাদেশ	clean, must be borrowed
+sign_order-019	sign_order	া শুরু	vowel sign with no base
+sign_order-020	sign_order	আা	vowel sign after independent vowel, keep
+sign_order-021	sign_order	ক্া	hasanta then vowel sign, keep
+sign_order-022	sign_order	আমাার বাাড়ি	duplicate kar in sentence
+sign_order-023	sign_order	হঁাস	হাঁস typed wrong
+sign_order-024	sign_order	কাঁং	candrabindu and anusvara together
+nukta-001	nukta	য়	decomposed yya
+nukta-002	nukta	ড়	decomposed rra
+nukta-003	nukta	ঢ়	decomposed rha
+nukta-004	nukta	পায়ে	পায়ে decomposed
+nukta-005	nukta	বাড়িতে	বাড়িতে decomposed
+nukta-006	nukta	আষাঢ় মাস	আষাঢ় decomposed
+nukta-007	nukta	য়াড়	precomposed nukta letters (NFC would decompose)
+nukta-008	nukta	ड़	Devanagari nukta, must stay
+nukta-009	nukta	ক়	ka+nukta (no precomposed form), stay
+nukta-010	nukta	হয়নি	হয়নি decomposed
+nukta-011	nukta	ৰৱ	Assamese ra and wa, must stay
+digits-001	digits	১২৩	Bengali digits
+digits-002	digits	123	ASCII digits
+digits-003	digits	দাম ৳৫০০ টাকা	taka sign + Bengali digits
+digits-004	digits	মোবাইল: ০১৭১২৩৪৫৬৭৮	BD phone in Bengali digits
+digits-005	digits	Phone: +91 98300 12345	IN phone ASCII
+digits-006	digits	২০২৬ সালের ১৭ ডিসেম্বর	date Bengali digits
+digits-007	digits	17 December 2026 তারিখে	date ASCII digits in Bengali sentence
+digits-008	digits	মোট ১২,৩৪,৫৬৭ জন	lakh grouping with commas
+digits-009	digits	৩.১৪ আর 2.71	mixed decimal numbers
+digits-010	digits	COVID-19 টিকা	digits inside Latin word (D2)
+digits-011	digits	iPhone 15 এর দাম	digits after Latin word (D2)
+digits-012	digits	০৳ ৹ ৴ ৵	currency numerator signs, must stay
+digits-013	digits	०१२	Devanagari digits, must stay
+digits-014	digits	১২৩abc৪৫৬	Bengali digits next to Latin
+email-001	email	mail me@example.com now	simple email
+email-002	email	ইমেইল: info@shop.com.bd।	email followed by dari
+email-003	email	যোগাযোগ করুন rahim.karim+news@mail.example.in এ	plus and subdomain
+email-004	email	Contact: support@bank.com.bd, sales@bank.com.bd.	two emails with trailing punctuation
+email-005	email	@rahim আমাকে মেসেজ দিও	handle, not email
+email-006	email	a @ b	spaced at sign, not email
+email-007	email	আমার ইমেইল user12@x.co	digits in local part
+email-008	email	(test@example.org)	email in brackets
+url-001	url	দেখুন https://example.com/x?a=1 এখানে	URL with query between Bengali words
+url-002	url	www.example.com	www without scheme
+url-003	url	https://a.com।	URL followed by dari
+url-004	url	লিংক: http://news.example.com.bd/article/2026/12/17.	URL with trailing full stop
+url-005	url	(https://a.com)	URL in parentheses
+url-006	url	HTTPS://EXAMPLE.COM/PATH	upper-case scheme
+url-007	url	example.com	bare domain, not matched
+url-008	url	U.S. এবং U.K.	abbreviations, not URLs
+url-009	url	https://বাংলা.বাংলা/পাতা	Bengali IDN host
+url-010	url	ভিডিও দেখুন: https://youtu.be/abc123?t=45, ভালো লাগবে	URL with comma after
+url-011	url	https://example.com/2026/১২	URL with Bengali digits in path
+url-012	url	লিংক https://a.com আর ইমেইল x@a.com	URL and email together
+url-013	url	"https://example.com/q"	URL in quotes
+emoji-001	emoji	ভালো 👍🏽	thumbs up with skin tone
+emoji-002	emoji	👨‍👩‍👧	ZWJ family
+emoji-003	emoji	🇧🇩	Bangladesh flag
+emoji-004	emoji	🇮🇳 জয় হিন্দ	India flag
+emoji-005	emoji	123 # *	digits and symbols with Emoji=Yes, not emoji
+emoji-006	emoji	❤️‍🔥 ভালোবাসা	heart on fire: VS16 before ZWJ (Z1)
+emoji-007	emoji	👩🏽‍💻 কাজ করছে	skin tone before ZWJ (Z1)
+emoji-008	emoji	🏳️‍🌈	rainbow flag VS16 before ZWJ
+emoji-009	emoji	#️⃣ 1️⃣	keycap sequences (E2)
+emoji-010	emoji	© ২০২৬ banglakit	copyright sign text-default (E1)
+emoji-011	emoji	পণ্য® আর ‼	registered and double exclamation (E1)
+emoji-012	emoji	❤︎	heart with text presentation selector
+emoji-013	emoji	ভালো👍খুব	emoji between words without spaces
+emoji-014	emoji	😂😂😂 হাসি থামছে না	repeated emoji
+emoji-015	emoji	র‍্যাব 😀	Bengali ZWJ next to emoji
+emoji-016	emoji	🏴󠁧󠁢󠁥󠁮󠁧󠁿	tag sequence flag (England)
+emoji-017	emoji	ঈদ মোবারক 🌙✨	two emoji
+emoji-018	emoji	▶ চালু করুন	play symbol text-default (E1)
+punctuation-001	punctuation	কথা ।	space before dari
+punctuation-002	punctuation	কথা।এরপর	no space after dari
+punctuation-003	punctuation	কথা|	ASCII pipe as dari at end
+punctuation-004	punctuation	আমি যাব| তুমি থাকো।	ASCII pipe as dari mid sentence
+punctuation-005	punctuation	।।	two dari -> double dari
+punctuation-006	punctuation	a|b	pipe between Latin, keep
+punctuation-007	punctuation	কথা |	pipe after space, ambiguous, keep
+punctuation-008	punctuation	তিনি বললেন, “হ্যাঁ।”	curly double quotes, dari before closing quote
+punctuation-009	punctuation	‘না’ বলো	curly single quotes
+punctuation-010	punctuation	ঢাকা—কলকাতা	em dash
+punctuation-011	punctuation	১৯৭১–২০২৬	en dash between Bengali years
+punctuation-012	punctuation	তারপর…	ellipsis
+punctuation-013	punctuation	আমি যাব । তুমি যাবে ।	space before each dari
+punctuation-014	punctuation	ছড়া শেষ ॥	double dari with space before
+punctuation-015	punctuation	প্রশ্ন ?	space before question mark
+punctuation-016	punctuation	কী বললে!এখনই চলো	no space after exclamation
+punctuation-017	punctuation	don’t do that	English apostrophe U+2019
+punctuation-018	punctuation	।।।	three dari
+punctuation-019	punctuation	১।২	dari between digits
+punctuation-020	punctuation	ls | grep x	shell pipe, keep
+whitespace-001	whitespace	এক  \t দুই	spaces and tab
+whitespace-002	whitespace	এক দুই	NBSP
+whitespace-003	whitespace	এক দুই	thin space
+whitespace-004	whitespace	এক　দুই	ideographic space
+whitespace-005	whitespace	এক দুই	narrow NBSP
+whitespace-006	whitespace	a\r\nb	CRLF
+whitespace-007	whitespace	a\rb	lone CR
+whitespace-008	whitespace	প্রথম\n\n\n\nদ্বিতীয়	four newlines -> two
+whitespace-009	whitespace	   	whitespace only
+whitespace-010	whitespace	  শুরু ও শেষে ফাঁকা  	leading and trailing spaces
+whitespace-011	whitespace	লাইন এক   \n   লাইন দুই	spaces around newline
+whitespace-012	whitespace	অনুচ্ছেদ এক\r\n\r\nঅনুচ্ছেদ দুই	paragraph with CRLF
+whitespace-013	whitespace	এক দুই	line separator U+2028
+whitespace-014	whitespace	\t\tকবিতার লাইন	leading tabs (indentation lost)
+whitespace-015	whitespace	১০ টাকা	NBSP between number and unit
+mixed-001	mixed	﻿আমি কঁাদি ।এখন https://example.com দেখো 😢	BOM, candrabindu order, dari spacing, URL, emoji
+mixed-002	mixed	উত্‍সবে আমরা বাড়ি যাব|	old khanda ta, decomposed nukta, pipe dari
+mixed-003	mixed	আজকের meeting টা 3 PM এ, email দিও me@x.com এ।	code-mixed bn-en
+mixed-004	mixed	ভাই, price কত? ৳১,২০০ নাকি 1200?	code-mixed with both digit sets
+mixed-005	mixed	আমি ভালো​আছি  😊\r\n	NBSP, ZWSP, emoji, CRLF
+mixed-006	mixed	দাাম  বেোশি ।	duplicate kar, decomposed o-kar, space before dari
+mixed-007	mixed	র‍্যাবের অভিযান—২০২৬ সালে…	ZWJ ya-phalaa, em dash, ellipsis
+mixed-008	mixed	কলকাতার “দুর্গাপূজা” 🇮🇳 www.example.in	bn-IN with quotes, flag, URL
+mixed-009	mixed	ঢাকা‌বাসী	ZWNJ between letters without hasanta
+mixed-010	mixed	নতুন\tলাইন\nআর\tট্যাব	tabs and newline
+mixed-011	mixed	শুভ জন্মদিন 🎂🎉 — তোমার জন্য অনেক শুভকামনা!	emoji and em dash
+mixed-012	mixed	সে বললো,"আমি আসছি"।	ASCII quote then dari
+mixed-013	mixed	WhatsApp: ০১৯১১-২২২৩৩৩ (সকাল ১০টা–রাত ৮টা)	BD phone, en dash in times
+mixed-014	mixed	প্রধানমন্ত্রী বলেন, "উন্নয়ন চলবে" | সূত্র: https://news.example.com.bd	pipe as separator after quote, URL
+mixed-015	mixed	हिंदी और বাংলা একসাথে	Devanagari and Bengali in one line

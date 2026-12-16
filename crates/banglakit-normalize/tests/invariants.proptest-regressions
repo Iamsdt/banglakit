@@ -1,0 +1,15 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 5aef8a9c93c13a789ae91da39acd1928b301414584a7d6c8f04a20392503891e # shrinks to x = "য\u{9bc}"
+cc 9927a92d7ec952b0af5cc7218cc671c2b7ca5707568e5ae37310e572641ac9f2 # shrinks to x = "অ\u{a0}।"
+cc 6d54450d16e23e5ffc30620fedcc368dca397a10e64349bb32228b5d3288d28d # shrinks to x = "০\u{200c}অ"
+cc 69b12258ab4d57f9394677ff9a714e07c5216945ff539cd34a8d1580bb5e1322 # shrinks to x = "👍\u{9be}https://a.com/x1"
+cc 317030acc8541a8beca0c8474818a869ab465ddc264cc25b04586354962bb107 # shrinks to x = "0।অＡ"
+cc d5fe5bfa53ced941d4d6f00d5ea526bcc06b63f2c095704707824043b69d8ec2 # shrinks to x = "http://০অ"
+cc 8fcf926492df050e4be34314a1bfe65e3f468b246f948f26fade890696c79ccc # shrinks to x = "http://‘০"
+cc 1153308399fea48640430ccfaca1045a88f63633834f6f2a45e68f7cffeae542 # shrinks to x = "অ\u{200c}অ🏽"
+cc 72446ddd5139ff4cb4f2b7a1ccf120e5f06a3b1532eaee1550803f800d62af4f # shrinks to x = "#\u{fe0f}\u{20e3}🏽"

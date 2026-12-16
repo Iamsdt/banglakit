@@ -1,0 +1,20 @@
+[package]
+name = "banglakit"
+description = "Bengali (Bangla) text toolkit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["normalize"]
+normalize = ["dep:banglakit-normalize"]
+# Future features: pii, numwords, tokenize, translit
+
+[dependencies]
+banglakit-core.workspace = true
+banglakit-normalize = { workspace = true, optional = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "banglakit"
+dynamic = ["version"]
+description = "Bengali (Bangla) text toolkit: Rust core with a Python API"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "Natural Language :: Bengali",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
+
+[dependency-groups]
+dev = ["maturin>=1.7,<2.0", "pytest>=8"]
+
+[tool.maturin]
+manifest-path = "crates/banglakit-py/Cargo.toml"
+python-source = "python"
+module-name = "banglakit._banglakit"
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]

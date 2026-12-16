@@ -1,0 +1,12 @@
+[project]
+name = "banglakit-bench"
+version = "0.0.0"
+description = "Baseline benchmarks of third-party Bengali normalizers (not part of the wheel)"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "bnunicodenormalizer==0.1.7",
+    "normalizer @ git+https://github.com/csebuetnlp/normalizer",
+]
+
+[tool.uv]
+package = false

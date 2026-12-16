@@ -1,0 +1,12 @@
+target/
+.venv/
+__pycache__/
+*.so
+*.pyd
+dist/
+.pytest_cache/
+*.egg-info
+.idea/
+.vscode/
+/data/
+BEST_SOFTWARE_PRACTICES.md
