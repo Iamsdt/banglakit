@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the emoji range tables used by `is_emoji_start` and `is_emoji_cluster`.
+"""Generate the emoji range tables used by `banglakit_core::emoji`.
 
 Tables: Extended_Pictographic and Emoji_Presentation.
 
@@ -8,7 +8,7 @@ Usage (keep emoji-data.txt outside the repository):
     curl -sSfL -o /some/tmp/emoji-data.txt \
         https://www.unicode.org/Public/UCD/latest/ucd/emoji/emoji-data.txt
     python3 -I scripts/gen_emoji_table.py /some/tmp/emoji-data.txt \
-        crates/banglakit-normalize/src/chars/emoji_table.rs
+        crates/banglakit-core/src/emoji/table.rs
 
 The output is a sorted list of disjoint, inclusive `(first, last)` char ranges,
 with adjacent ranges merged, so the Rust side can binary-search it.
@@ -61,7 +61,7 @@ def render(version, date, tables):
         out += [
             "",
             f"/// Inclusive, sorted, disjoint ranges of `{prop}=Yes` code points.",
-            f"pub(crate) static {name}: &[(char, char)] = &[",
+            f"pub static {name}: &[(char, char)] = &[",
         ]
         for lo, hi in ranges:
             out.append(f"    ('\\u{{{lo:04X}}}', '\\u{{{hi:04X}}}'),")

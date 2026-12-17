@@ -155,6 +155,12 @@ Times get a period word (সকাল, দুপুর, বিকেল, সন�
 | `rupee` | `"taka"` / `"টাকা"`, `"rupi"` / `"রুপি"` | the word for ₹ / Rs / INR (bn-BD default রুপি, bn-IN default টাকা). ৳ / Tk / BDT is always টাকা |
 | `disable` | list of the ids above | a disabled verbalizer falls through to the next |
 
+### Neighbouring words
+
+- A unit the text already writes is not said twice: `৯:৪৫ মিনিটে` → নয়টা পঁয়তাল্লিশ মিনিটে, `৳৫০০ টাকা` → পাঁচশো টাকা, `২০% শতাংশ` → বিশ শতাংশ.
+- The price suffix `/-` or `/=` is dropped: `৫০০/- টাকা`, `৳৫০০/-` → পাঁচশো টাকা.
+- A space is added when a spoken form touches a letter: `১০০%সবাই` → একশো শতাংশ সবাই.
+
 ### What is left unchanged on purpose
 
 - Digits glued to ASCII letters or `_` (`MP3`, `H2O`, `5G`, `v1.2`): codes, not numbers. Currency codes and `st/nd/rd/th`, `am/pm` are the exceptions (`Tk500`, `21st`).

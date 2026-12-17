@@ -15,10 +15,12 @@ use crate::kind::{Confidence, PiiKind};
 mod bd;
 mod email;
 mod india;
+mod landline;
 
 pub use bd::{BdBirthRegDetector, BdNidDetector, BdPassportDetector, BdPhoneDetector};
 pub use email::EmailDetector;
 pub use india::{AadhaarDetector, EpicDetector, InPassportDetector, InPhoneDetector, PanDetector};
+pub use landline::{BdLandlineDetector, InLandlineDetector};
 
 /// Compiles a constant pattern. Every static regex is touched by a unit test.
 #[expect(clippy::expect_used, reason = "constant patterns, covered by tests")]
@@ -69,6 +71,8 @@ pub(crate) fn builtin(kind: PiiKind) -> Option<Box<dyn Detector>> {
         PiiKind::BdBirthReg => Box::new(BdBirthRegDetector),
         PiiKind::BdPhone => Box::new(BdPhoneDetector),
         PiiKind::InPhone => Box::new(InPhoneDetector),
+        PiiKind::BdLandline => Box::new(BdLandlineDetector),
+        PiiKind::InLandline => Box::new(InLandlineDetector),
         PiiKind::Aadhaar => Box::new(AadhaarDetector),
         PiiKind::Pan => Box::new(PanDetector),
         PiiKind::BdPassport => Box::new(BdPassportDetector),

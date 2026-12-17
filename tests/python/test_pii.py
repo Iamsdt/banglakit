@@ -168,6 +168,24 @@ def test_min_confidence():
     assert kinds(scan("মোবাইল 01712345678", min_confidence="medium")) == ["bd_phone"]
 
 
+def test_landlines():
+    found = scan("ফোন: ০২-৯৫৬৭৮৯০")
+    assert [(d.kind, d.confidence, d.text) for d in found] == [
+        ("bd_landline", "medium", "০২-৯৫৬৭৮৯০")
+    ]
+    assert kinds(scan("+880 31 2345678")) == ["bd_landline"]
+    assert redact("ফ্যাক্স ০২-৯৫৬৭৮৯০") == "ফ্যাক্স <BD_LANDLINE>"
+    found = scan("ফোন: ০৩৩-২৪১২ ৩৪৫৬", locale="bn-IN")
+    assert [(d.kind, d.confidence) for d in found] == [("in_landline", "medium")]
+    assert redact("ফোন: ০৩৩-২৪১২ ৩৪৫৬", locale="bn-IN") == "ফোন: <IN_LANDLINE>"
+    # Dates, ranges, mobiles are not landlines.
+    for text in ["১২-০৩-২০২৪", "০৫-১২-২০২৪", "১৫-২০", "২০২৪"]:
+        assert scan(text) == [], text
+    assert kinds(scan("ফোন ০১৭১২-৩৪৫৬৭৮")) == ["bd_phone"]
+    assert "bd_landline" in [k for k, _ in Scanner().detectors()]
+    assert "in_landline" in [k for k, _ in Scanner(locale="bn-IN").detectors()]
+
+
 def test_redact_styles():
     text = "মোবাইল ০১৭১২৩৪৫৬৭৮"
     assert redact(text) == "মোবাইল <BD_PHONE>"

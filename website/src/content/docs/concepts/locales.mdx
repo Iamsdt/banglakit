@@ -57,8 +57,8 @@ The locale chooses the default detectors:
 
 | locale | default kinds |
 |---|---|
-| `bn-BD` | `bd_nid`, `bd_birth_reg`, `bd_phone`, `bd_passport`, `email` |
-| `bn-IN` | `in_phone`, `aadhaar`, `pan`, `in_passport`, `epic`, `email` |
+| `bn-BD` | `bd_nid`, `bd_birth_reg`, `bd_phone`, `bd_landline`, `bd_passport`, `email` |
+| `bn-IN` | `in_phone`, `in_landline`, `aadhaar`, `pan`, `in_passport`, `epic`, `email` |
 
 Any kind can be enabled for any locale with `kinds=[...]`. A Bangladeshi phone number is therefore not found by a `bn-IN` scanner unless you ask for `bd_phone`, and the reverse.
 

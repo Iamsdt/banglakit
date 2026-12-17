@@ -6,7 +6,8 @@ use crate::abbrev::is_abbreviation;
 use crate::chars::{ZWJ, ZWNJ, is_digit, is_other, is_punct, is_word_char, script};
 use crate::config::{Config, RuleId};
 use crate::tokenizer::{Token, TokenKind};
-use crate::{emoji, web};
+use crate::web;
+use banglakit_core::emoji;
 
 /// Splits `text` into word tokens (see [`crate::words`]).
 pub(crate) fn split<'a>(text: &'a str, cfg: &Config) -> Vec<Token<'a>> {

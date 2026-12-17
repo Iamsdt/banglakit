@@ -13,8 +13,10 @@ All examples here are constructed values, not real people's numbers.
 | `bd_nid` | bn-BD | 10, 13 or 17 digits; 17 = birth year (1900–2099) + 13 | Low |
 | `bd_birth_reg` | bn-BD | 17 digits starting with the birth year (1900–2099) | Low |
 | `bd_phone` | bn-BD | `01[3-9]` + 8 digits; or `880` / `+880` / `00880` / `+88 0` + `1[3-9]` + 8 digits | Medium with `+`/`00`, else Low |
+| `bd_landline` | bn-BD | trunk `0` + area code + subscriber, 8–10 digits after the `0`, first digit 2–9; or `+880` / `+88 0` / `00880` + the same | Medium with `+`/`00`, else Low |
 | `bd_passport` | bn-BD | `AB1234567` (2 letters + 7 digits) or `A12345678` (1 letter + 8 digits) | Low |
 | `in_phone` | bn-IN | `[6-9]` + 9 digits; optional `+91` / `0091` / `91` / trunk `0` | Medium with `+`/`00`, else Low |
+| `in_landline` | bn-IN | trunk `0` + STD code + subscriber, 10 digits after the `0`, first digit 1–8 (not 13–19); or `+91` / `0091` + the same | Medium with `+`/`00`, else Low |
 | `aadhaar` | bn-IN | 12 digits, first 2–9, Verhoeff check digit; plain or `dddd dddd dddd` / `dddd-dddd-dddd` | Verified (no match if the checksum fails) |
 | `pan` | bn-IN | `AAA` + holder type `[ABCFGHJLPT]` + letter + 4 digits + letter | Medium |
 | `in_passport` | bn-IN | 1 letter + 7 digits | Low |
@@ -27,8 +29,41 @@ more often ordinary words and codes. Any kind can be enabled for any locale with
 
 Phones: one space, hyphen or dot may sit between any two digits
 (`017-1234-5678`, `+880 1712 345678`, `98765 43210`), but every digit group must
-have at least 2 digits (`9 6 2 2 2 2 2 2 0 2` is not a phone). Landlines are not
-detected (see Open questions).
+have at least 2 digits (`9 6 2 2 2 2 2 2 0 2` is not a phone).
+
+Landlines (`bd_landline`, `in_landline`) have no fixed area-code length and no
+checksum, so their shape is stricter than a mobile's:
+
+- a trunk `0` or an explicit `+880` / `+91` (or `00…`) is required; a bare
+  `29567890` or `880 2 9567890` is not a landline;
+- groups are joined by one space or hyphen, or a closing parenthesis
+  (`(02) 9567890`); dots are not allowed, so `05.12.2024` is never a landline;
+- at most three groups after the country code: the area code (with trunk `0`) and
+  one or two subscriber groups of **3 or more** digits each. Dates (`05-12-2024`),
+  ranges (`০৫-১০`) and `033-24-123456` fail this;
+- if the area code is its own group, its length must fit: BD 1–4 digits after the
+  `0` (`02`, `031`, `0721`, `09612`), IN 2–4 digits, and an IN subscriber number
+  must start with 2–7;
+- a match is cut back to the longest prefix that ends at a digit group and passes,
+  so `02-9567890 12` still finds `02-9567890`.
+
+Formats covered: `02-9567890`, `029567890`, `02-55012345`, `02-223381234`
+(BTCL 10-digit), `(02) 9567890`, `031-2345678`, `0721-772345`, `09612-345678`
+(IP telephony), `+880 2 9567890`, `+88 02-9567890`, `+8802223381234`,
+`00880 31 2345678`; `033-24123456`, `033 2412 3456`, `(033) 2412-3456`,
+`0361-2345678`, `03192-234567`, `03324123456`, `+91 33 2412 3456`, `0091 361 2345678`.
+
+Mobile vs landline. A BD landline never starts with `01`, so it cannot overlap
+`bd_phone`. In India, STD codes starting 6–8 (`080` Bengaluru, `079` Ahmedabad)
+give shapes that are also a mobile number with trunk `0` (`080 2345 6789`); both
+detectors match and the overlap rule keeps the mobile (`in_phone` ranks above
+`in_landline`), unless a landline-only keyword (`fax`, `landline`, `ফ্যাক্স`) is
+nearer. `in_landline` rejects national numbers starting `13`–`19`: Indian STD codes
+13x–19x (Punjab, Haryana, Himachal, J&K, Uttarakhand, parts of Rajasthan) give
+`01[3-9]` + 8 digits, which in Bengali text is almost always a Bangladeshi mobile.
+Delhi (`011`) and `012x` are detected. With both locales' kinds on, a number such
+as `033-24123456` matches both landline detectors and is reported as `bd_landline`
+(fixed priority, not locale-aware).
 
 ## Confidence
 
@@ -59,6 +94,7 @@ Our own redaction labels (`<PAN>`, `<BD_PHONE>`) are not context.
 | `bd_birth_reg` | birth registration, birth reg, birth certificate, brn, bdris, জন্ম নিবন্ধন, জন্মনিবন্ধন, জন্ম সনদ, জন্মসনদ |
 | `bd_phone` | phone, mobile, mob, cell, tel, contact, call, whatsapp, imo, bkash, nagad, মোবাইল, ফোন, যোগাযোগ, হোয়াটসঅ্যাপ, বিকাশ, নগদ |
 | `in_phone` | phone, mobile, mob, cell, tel, contact, call, whatsapp, upi, paytm, মোবাইল, ফোন, যোগাযোগ, হোয়াটসঅ্যাপ |
+| `bd_landline`, `in_landline` | phone, tel, telephone, landline, fax, pabx, contact, call, ফোন, টেলিফোন, ফ্যাক্স, ল্যান্ডলাইন, যোগাযোগ, দূরালাপনী |
 | `aadhaar` | aadhaar, aadhar, uidai, uid, আধার |
 | `pan` | pan, permanent account, income tax, প্যান |
 | `bd_passport`, `in_passport` | passport, pp no, পাসপোর্ট |
@@ -93,7 +129,7 @@ full-width) are not folded.
    them, except a sentence-ending `.`.
 2. **Overlaps.** All candidates of all enabled detectors are ranked by confidence, then
    nearest context keyword, then specificity
-   (`email > aadhaar > pan > epic > bd_passport > in_passport > bd_phone > in_phone > bd_nid > bd_birth_reg`),
+   (`email > aadhaar > pan > epic > bd_passport > in_passport > bd_phone > in_phone > bd_landline > in_landline > bd_nid > bd_birth_reg`),
    then length; the best is kept and everything overlapping it dropped. `min_confidence`
    is applied after this, so raising it only removes detections, never changes them.
 3. **17 digits: NID or birth registration?** Both start with the birth year and have no
@@ -115,6 +151,16 @@ Bangladesh
   [BTRC to introduce separate SIM series for IoT/M2M](https://www.thedailystar.net/business/news/btrc-introduce-separate-sim-series-iot-m2m-devices-4050931)
   (mentions 13-digit `01…` numbers under NNP 2017);
   [Wikipedia: Telephone numbers in Bangladesh](https://en.wikipedia.org/wiki/Telephone_numbers_in_Bangladesh).
+- Landlines: closed plan with trunk `0`, country code +880. Area codes start with
+  `0` + 2–9: `02` Dhaka, `031` Chattogram, `041` Khulna, `0721` Rajshahi, `0821` Sylhet,
+  3- and 4-digit district codes; BTCL's newer numbers are `02` + zone digit
+  (`022` Dhaka, `023` Chattogram, `024` Khulna, `025` Rajshahi, `029` Sylhet) + 8 digits,
+  10 digits after the `0`; IP telephony (IPTSP) numbers are `096xx` + 6 digits.
+  Secondary only: [Wikipedia: Telephone numbers in Bangladesh](https://en.wikipedia.org/wiki/Telephone_numbers_in_Bangladesh),
+  which names BTRC's National Numbering Plan 2017 (not found online) as its basis.
+  Subscriber lengths (6–8 digits, so 8–10 digits after the `0`) are **weakly sourced**:
+  taken from the article's formats and from numbers observed on CC-100 Bengali
+  (`০৩১-২৮৫২২০৪`, `০৮২১-৭২৬৫২৭`, `০৪৪১-৬২৮৭৫`, `+৮৮ ০২ ৫৮৯৫৬৩৭৯`, `০৯৬১১২০০০০৬`).
 - NID lengths 10, 13, 17: UK Home Office,
   [Country information note: Documentation, Bangladesh (Nov 2024)](https://www.gov.uk/government/publications/bangladesh-country-policy-and-information-notes/country-information-note-documentation-bangladesh-november-2024-accessible),
   section 1.3 ("can be 10, 13 or 17 digits long"); 10 digits on the smart card (2.1.4).
@@ -129,6 +175,17 @@ Bangladesh
 India
 - Mobile: 10 digits starting 6–9, country code +91, trunk 0, under DoT's National Numbering
   Plan 2003. TRAI, [recommendations on the numbering plan, 29 May 2020 (PDF)](https://www.trai.gov.in/sites/default/files/2024-09/Recommendations_29052020.pdf) (regulator document; read via search summary, not in full).
+- Landlines: SDCA-linked plan, 10-digit national number = STD (SDCA) code of 2/3/4
+  digits + subscriber number of 8/7/6 digits, trunk `0`, +91. Fixed-line numbers begin
+  with 2, 3, 4, 5, 6 and some sub-levels of 7; STD codes begin with sub-levels of
+  1 (Delhi `11`) to 8. TRAI, [Consultation Paper on a unified numbering plan for fixed
+  line and mobile services, 20 Sep 2019 (PDF)](https://www.trai.gov.in/sites/default/files/2024-09/CP_20092019.pdf),
+  sections 2.12–2.14 and 2.33 (regulator document, read in full); DoT,
+  [National Numbering Plan 2003](https://dot.gov.in/national-numbering-plan-list) (not reached).
+  Examples (`33` Kolkata, `11` Delhi, `22` Mumbai, `44` Chennai, `3192` Port Blair):
+  [Wikipedia: Telephone numbers in India](https://en.wikipedia.org/wiki/Telephone_numbers_in_India).
+  TRAI's 2025 recommendation to move fixed lines to a 10-digit LSA-based closed plan
+  is not reflected; check before relying on the trunk-`0` rule.
 - Aadhaar: 12 digits, first digit not 0 or 1, last digit a Verhoeff check digit. UIDAI's
   numbering document was not reached; secondary:
   [Microsoft Purview: India Aadhaar number](https://learn.microsoft.com/en-us/purview/sit-defn-india-unique-identification-number).
@@ -156,8 +213,14 @@ No code, regex tables or test data were taken from other PII libraries
 - Bare phones and NIDs are Low, so the default `redact` (`min_confidence="medium"`)
   leaves `01712345678` with no keyword nearby. Over-redaction is the safer failure for
   PII; consider `redact(..., min_confidence="low")` for datasets.
-- BD/IN landlines (`02-…`, `031-…`, `033 …`) are not detected: too ambiguous without
-  an area-code table. On CC-100 Bengali, 10-digit landlines show up as `bd_nid` Low.
+- Landlines are found by shape, not by an area-code table: an unassigned code
+  with a valid shape still matches. Measured on CC-100 Bengali (`data/bn-100mb.txt`,
+  every 5th line, 135k lines / 20.8 MB, 2026-12-17): `bn-BD` found 373 `bd_landline`
+  (341 Medium, 32 Low); all were real phone numbers (several are old 7-digit or
+  odd-length numbers, still PII), no dates, ranges, amounts or IDs. `bn-IN` on the
+  same (Bangladeshi) text found 7 `in_landline`, all Bangladeshi phone numbers
+  written in an Indian-compatible shape. Not detected: local numbers without area
+  code (`৯১৩২১৫৫`), bare `88-02-…` without `+`/`00`, Indian `+91 (0)33 …`.
 - BTRC's 13-digit `01…` numbers (IoT/M2M) are not detected.
 - Aadhaar Virtual ID (16 digits), BD TIN, IN GSTIN, bank accounts and cards are not covered.
 

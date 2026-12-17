@@ -1,5 +1,6 @@
-//! Shared types for banglakit: locales and errors.
+//! Shared types for banglakit: locales and errors, plus the shared [`emoji`] helpers.
 
+pub mod emoji;
 mod error;
 mod locale;
 

@@ -97,6 +97,18 @@ Time periods are added when am/pm is given or the hour is 0 or ≥ 13, unless a 
 6–11 সকাল, 12–14 দুপুর, 15–17 বিকেল, 18–19 সন্ধ্যা, 20–23 রাত. `time="colloquial"`: `:15` সোয়া,
 `:30` সাড়ে (1:30 দেড়টা, 2:30 আড়াইটা), `:45` পৌনে + next hour; other minutes as `minutes`.
 
+### Neighbouring words
+
+- **No doubled unit.** If the text already writes the unit the verbalizer would add, that word is
+  consumed instead of repeated, and any ending stays outside the span: `৯:৪৫ মিনিটে` → নয়টা
+  পঁয়তাল্লিশ মিনিটে; `৳৫০০ টাকার` → পাঁচশো টাকার; `২০% শতাংশ` → বিশ শতাংশ; `১০:৩০:১৫ সেকেন্ডে`.
+  A clock `টা`/`টায়` glued to the time is consumed too: `১০:৩০টায়` → দশটা ত্রিশ মিনিটে.
+- **Price suffix.** `/-` and `/=` after an amount are dropped and covered by the replacement span:
+  `৫০০/- টাকা`, `৳৫০০/-`, `Tk 1,200/-` → পাঁচশো টাকা, ….
+- **Spacing.** When a spoken form ends (or starts) next to a letter, one space is added:
+  `১০০%সবাই` → একশো শতাংশ সবাই; `সবাই১০০` → সবাই একশো. Not added after a span that ended in a
+  word (inflections stay glued) or before a classifier/ordinal/day suffix.
+
 ### What is left unchanged (by design)
 
 - Digits glued to ASCII letters or `_` (`MP3`, `H2O`, `5G`, `v1.2`) — codes and words, not

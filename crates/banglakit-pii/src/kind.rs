@@ -20,6 +20,10 @@ pub enum PiiKind {
     BdPhone,
     /// `"in_phone"`: Indian mobile number.
     InPhone,
+    /// `"bd_landline"`: Bangladesh landline (fixed-line or IP-telephony) number.
+    BdLandline,
+    /// `"in_landline"`: Indian landline (fixed-line) number.
+    InLandline,
     /// `"aadhaar"`: Indian Aadhaar number (12 digits, Verhoeff check digit).
     Aadhaar,
     /// `"pan"`: Indian Permanent Account Number (`AAAPA1234A`).
@@ -39,11 +43,13 @@ pub enum PiiKind {
 
 impl PiiKind {
     /// All built-in kinds.
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 12] = [
         Self::BdNid,
         Self::BdBirthReg,
         Self::BdPhone,
         Self::InPhone,
+        Self::BdLandline,
+        Self::InLandline,
         Self::Aadhaar,
         Self::Pan,
         Self::BdPassport,
@@ -59,6 +65,8 @@ impl PiiKind {
             Self::BdBirthReg => "bd_birth_reg",
             Self::BdPhone => "bd_phone",
             Self::InPhone => "in_phone",
+            Self::BdLandline => "bd_landline",
+            Self::InLandline => "in_landline",
             Self::Aadhaar => "aadhaar",
             Self::Pan => "pan",
             Self::BdPassport => "bd_passport",
@@ -73,14 +81,18 @@ impl PiiKind {
     /// detections of equal confidence (higher wins).
     pub(crate) const fn priority(self) -> u8 {
         match self {
-            Self::Email => 10,
-            Self::Aadhaar => 9,
-            Self::Pan => 8,
-            Self::Epic => 7,
-            Self::BdPassport => 6,
-            Self::InPassport => 5,
-            Self::BdPhone => 4,
-            Self::InPhone => 3,
+            Self::Email => 12,
+            Self::Aadhaar => 11,
+            Self::Pan => 10,
+            Self::Epic => 9,
+            Self::BdPassport => 8,
+            Self::InPassport => 7,
+            // A mobile shape wins a tie with a landline shape (`080 2345 6789`
+            // is also an Indian mobile number with trunk 0).
+            Self::BdPhone => 6,
+            Self::InPhone => 5,
+            Self::BdLandline => 4,
+            Self::InLandline => 3,
             // A bare 17-digit run is more often an NID than a birth registration number.
             Self::BdNid => 2,
             Self::BdBirthReg => 1,
@@ -178,6 +190,8 @@ mod tests {
             (PiiKind::BdBirthReg, "bd_birth_reg"),
             (PiiKind::BdPhone, "bd_phone"),
             (PiiKind::InPhone, "in_phone"),
+            (PiiKind::BdLandline, "bd_landline"),
+            (PiiKind::InLandline, "in_landline"),
             (PiiKind::Aadhaar, "aadhaar"),
             (PiiKind::Pan, "pan"),
             (PiiKind::BdPassport, "bd_passport"),
@@ -226,5 +240,7 @@ mod tests {
     fn nid_outranks_birth_reg() {
         assert!(PiiKind::BdNid.priority() > PiiKind::BdBirthReg.priority());
         assert!(PiiKind::Email.priority() > PiiKind::Aadhaar.priority());
+        assert!(PiiKind::InPhone.priority() > PiiKind::BdLandline.priority());
+        assert!(PiiKind::InLandline.priority() > PiiKind::BdNid.priority());
     }
 }

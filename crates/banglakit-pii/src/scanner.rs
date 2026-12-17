@@ -86,11 +86,13 @@ pub fn default_kinds(locale: Locale) -> &'static [PiiKind] {
         PiiKind::BdNid,
         PiiKind::BdBirthReg,
         PiiKind::BdPhone,
+        PiiKind::BdLandline,
         PiiKind::BdPassport,
         PiiKind::Email,
     ];
     const IN: &[PiiKind] = &[
         PiiKind::InPhone,
+        PiiKind::InLandline,
         PiiKind::Aadhaar,
         PiiKind::Pan,
         PiiKind::InPassport,
@@ -437,6 +439,7 @@ mod tests {
                 PiiKind::BdNid,
                 PiiKind::BdBirthReg,
                 PiiKind::BdPhone,
+                PiiKind::BdLandline,
                 PiiKind::BdPassport,
                 PiiKind::Email
             ]
@@ -450,6 +453,7 @@ mod tests {
             ind,
             [
                 PiiKind::InPhone,
+                PiiKind::InLandline,
                 PiiKind::Aadhaar,
                 PiiKind::Pan,
                 PiiKind::InPassport,
@@ -555,6 +559,44 @@ mod tests {
         assert_eq!(kinds(&both.scan("9876543210")), [PiiKind::InPhone]);
         // But an NID keyword lifts the NID above the bare phone.
         assert_eq!(kinds(&both.scan("NID 9876543210")), [PiiKind::BdNid]);
+    }
+
+    #[test]
+    fn landlines() {
+        let bd = scanner(Locale::BnBd);
+        let found = bd.scan("ফোন: ০২-৯৫৬৭৮৯০");
+        assert_eq!(kinds(&found), [PiiKind::BdLandline]);
+        assert_eq!(found[0].text, "০২-৯৫৬৭৮৯০");
+        assert_eq!(found[0].confidence, Confidence::Medium);
+        assert_eq!(bd.scan("০২-৯৫৬৭৮৯০")[0].confidence, Confidence::Low);
+        assert_eq!(
+            bd.redact("ফ্যাক্স ০২-৯৫৬৭৮৯০", &Redaction::Label),
+            "ফ্যাক্স <BD_LANDLINE>"
+        );
+        // Dates, ranges and mobiles are not landlines.
+        for t in [
+            "১২-০৩-২০২৪",
+            "০৫-১২-২০২৪",
+            "১৫-২০",
+            "০৫-১০",
+            "২০২৪",
+            "৳ ০২,৫০০",
+        ] {
+            assert!(bd.scan(t).is_empty(), "{t}");
+        }
+        assert_eq!(kinds(&bd.scan("ফোন ০১৭১২-৩৪৫৬৭৮")), [PiiKind::BdPhone]);
+        let ind = scanner(Locale::BnIn);
+        let found = ind.scan("ফোন: ০৩৩-২৪১২ ৩৪৫৬");
+        assert_eq!(kinds(&found), [PiiKind::InLandline]);
+        assert_eq!(found[0].confidence, Confidence::Medium);
+        // `080 2345 6789` is also a mobile shape with trunk 0: the mobile wins
+        // the tie, a landline-only keyword lifts the landline.
+        assert_eq!(kinds(&ind.scan("080 2345 6789")), [PiiKind::InPhone]);
+        assert_eq!(kinds(&ind.scan("ফোন 080 2345 6789")), [PiiKind::InPhone]);
+        assert_eq!(kinds(&ind.scan("fax 080 2345 6789")), [PiiKind::InLandline]);
+        // All kinds on: a BD mobile is never also a landline.
+        let all = with_kinds(Locale::BnBd, &PiiKind::ALL);
+        assert_eq!(kinds(&all.scan("01712345678")), [PiiKind::BdPhone]);
     }
 
     #[test]

@@ -19,7 +19,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "banglakit"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "banglakit-core",
  "banglakit-normalize",
@@ -31,14 +31,15 @@ dependencies = [
 
 [[package]]
 name = "banglakit-core"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "thiserror",
+ "unicode-segmentation",
 ]
 
 [[package]]
 name = "banglakit-normalize"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "banglakit-core",
  "proptest",
@@ -50,7 +51,7 @@ dependencies = [
 
 [[package]]
 name = "banglakit-numwords"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "banglakit-core",
  "banglakit-pii",
@@ -60,7 +61,7 @@ dependencies = [
 
 [[package]]
 name = "banglakit-pii"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "banglakit-core",
  "proptest",
@@ -70,7 +71,7 @@ dependencies = [
 
 [[package]]
 name = "banglakit-py"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "banglakit-core",
  "banglakit-normalize",
@@ -84,7 +85,7 @@ dependencies = [
 
 [[package]]
 name = "banglakit-tokenize"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "banglakit-core",
  "proptest",
@@ -95,7 +96,7 @@ dependencies = [
 
 [[package]]
 name = "banglakit-translit"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "banglakit-core",
  "okkhor",

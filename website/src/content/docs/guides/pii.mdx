@@ -66,15 +66,17 @@ import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 | `bd_nid` | bn-BD | 10, 13 or 17 digits; 17 = birth year (1900–2099) + 13 | low |
 | `bd_birth_reg` | bn-BD | 17 digits starting with the birth year (1900–2099) | low |
 | `bd_phone` | bn-BD | `01[3-9]` + 8 digits; or `880` / `+880` / `00880` / `+88 0` + `1[3-9]` + 8 digits | medium with `+`/`00`, else low |
+| `bd_landline` | bn-BD | trunk `0` + area code + subscriber, 8–10 digits after the `0` (first 2–9); or `+880` / `+88 0` / `00880` + the same | medium with `+`/`00`, else low |
 | `bd_passport` | bn-BD | `AB1234567` (2 letters + 7 digits) or `A12345678` (1 letter + 8 digits) | low |
 | `in_phone` | bn-IN | `[6-9]` + 9 digits; optional `+91` / `0091` / `91` / trunk `0` | medium with `+`/`00`, else low |
+| `in_landline` | bn-IN | trunk `0` + STD code + subscriber, 10 digits after the `0` (first 1–8, not 13–19); or `+91` / `0091` + the same | medium with `+`/`00`, else low |
 | `aadhaar` | bn-IN | 12 digits, first 2–9, Verhoeff check digit; plain or `dddd dddd dddd` / `dddd-dddd-dddd` | verified (no match if the checksum fails) |
 | `pan` | bn-IN | `AAA` + holder type `[ABCFGHJLPT]` + letter + 4 digits + letter | medium |
 | `in_passport` | bn-IN | 1 letter + 7 digits | low |
 | `epic` | bn-IN | 3 letters + 7 digits (voter ID) | low |
 | `email` | both | ASCII `local@domain.tld`, alphabetic TLD | medium |
 
-Letters must be upper case (`abcpd1234e` is not a PAN). Phones may have one space, hyphen or dot between any two digits (`017-1234-5678`, `+880 1712 345678`), but every digit group needs at least 2 digits. Landlines are not detected. Any kind can be enabled for any locale with `kinds=[...]`.
+Letters must be upper case (`abcpd1234e` is not a PAN). Phones may have one space, hyphen or dot between any two digits (`017-1234-5678`, `+880 1712 345678`), but every digit group needs at least 2 digits. Landlines (`০২-৯৫৬৭৮৯০`, `(02) 9567890`, `+880 31 2345678`, `০৩৩-২৪১২ ৩৪৫৬`, `+91 33 2412 3456`) need a trunk `0` or `+880`/`+91`, only space, hyphen or parenthesis between groups, and subscriber groups of 3+ digits, so dates (`০৫-১২-২০২৪`) and ranges (`১৫-২০`) never match. A mobile shape wins over a landline shape. Indian STD codes 13x–19x are not detected because `01[3-9]` + 8 digits is a Bangladeshi mobile. Any kind can be enabled for any locale with `kinds=[...]`.
 
 <Tabs syncKey="lang">
   <TabItem label="Python">
@@ -133,6 +135,7 @@ Keywords are matched case-insensitively. English keywords must sit at word bound
 | `bd_nid` | nid, national id, id card, voter id, smart card, এনআইডি, জাতীয় পরিচয়, পরিচয়পত্র, ভোটার আইডি |
 | `bd_birth_reg` | birth registration, birth certificate, brn, bdris, জন্ম নিবন্ধন, জন্ম সনদ |
 | `bd_phone` / `in_phone` | phone, mobile, cell, tel, contact, whatsapp, bkash, nagad, upi, মোবাইল, ফোন, যোগাযোগ |
+| `bd_landline` / `in_landline` | phone, tel, telephone, landline, fax, pabx, contact, call, ফোন, টেলিফোন, ফ্যাক্স, ল্যান্ডলাইন, যোগাযোগ, দূরালাপনী |
 | `aadhaar` | aadhaar, aadhar, uidai, uid, আধার |
 | `pan` | pan, permanent account, income tax, প্যান |
 | `*_passport` | passport, pp no, পাসপোর্ট |
@@ -229,7 +232,7 @@ Rust (single thread) scans about 180 MB/s of Bengali text with the `bn-BD` defau
 ## How false positives are kept down
 
 1. **Boundaries.** A match is rejected if an ASCII letter, digit or `_` touches it, if a `.`, `,`, `/` or `-` plus another digit continues it (`12.5`, `1,234`), or if it is grouped with spaces and a group of 1–4 digits continues it (a card number `1234 5678 9012 3456` holds no Aadhaar).
-2. **Overlaps.** All candidates of all enabled detectors are ranked by confidence, then nearest keyword, then specificity (`email > aadhaar > pan > epic > bd_passport > in_passport > bd_phone > in_phone > bd_nid > bd_birth_reg`), then length. The best is kept; everything overlapping it is dropped. `min_confidence` applies afterwards, so raising it only removes detections.
+2. **Overlaps.** All candidates of all enabled detectors are ranked by confidence, then nearest keyword, then specificity (`email > aadhaar > pan > epic > bd_passport > in_passport > bd_phone > in_phone > bd_landline > in_landline > bd_nid > bd_birth_reg`), then length. The best is kept; everything overlapping it is dropped. `min_confidence` applies afterwards, so raising it only removes detections.
 3. **Redaction re-scans** (see above).
 
 ## Custom detectors (Rust)
@@ -238,4 +241,4 @@ Every detector implements the `Detector` trait (`banglakit::pii::Detector`, with
 
 ## Sources and limits
 
-Formats and sources (BTRC numbering plan, UK Home Office note on Bangladesh documents, UIDAI, Income Tax Department, ICAO Doc 9303) are listed in [`docs/pii.md`](https://github.com/Iamsdt/banglakit/blob/main/docs/pii.md). Where only a secondary source was found, the page says so; treat those formats as best effort. Not detected: BD/IN landlines, BTRC 13-digit IoT numbers, Aadhaar Virtual ID, BD TIN, GSTIN, bank accounts and cards.
+Formats and sources (BTRC numbering plan, TRAI on India's fixed-line plan, UK Home Office note on Bangladesh documents, UIDAI, Income Tax Department, ICAO Doc 9303) are listed in [`docs/pii.md`](https://github.com/Iamsdt/banglakit/blob/main/docs/pii.md). Where only a secondary source was found, the page says so; treat those formats as best effort. Not detected: local landline numbers written without an area code, BTRC 13-digit IoT numbers, Aadhaar Virtual ID, BD TIN, GSTIN, bank accounts and cards.

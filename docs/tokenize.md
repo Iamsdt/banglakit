@@ -36,7 +36,7 @@ terminator follows. So `3.14`, `৩.১৪`, `a.com`, `এ.কে.এম` and `�
 |---|---|
 | `abbreviations` | `ডা. রহিম`, `(সা.)`, `প্রা. লি.`, `Dr. Rahman`, `No. 5` |
 | `initials` | `এ. কে. ফজলুল হক`, `বি.এ. পাস`, `J. K. Rowling`, `5 p.m. on` |
-| `list_numbers` | `১. প্রথমে …`, `আছে: ১. জেন্ডার, ২. ঋণ` (1–3 digits, first in the sentence or line, or after `, ; : ( -` or a dash) |
+| `list_numbers` | `১. প্রথমে …`, `আছে: ১. জেন্ডার, ২. ঋণ` (1–3 digits, first in the sentence or line, or after `, ; : ( -` or a dash). Also with a dari: `১। প্রথম। ২। দ্বিতীয়।`, `ক। …`; a colon before the enumerator starts a new sentence (`নিয়মাবলী:` / `১। প্রথম নিয়ম।`). A number that ends a sentence (`বয়স ২৫। সে`) still splits |
 | `lowercase_next` | `e.g. this` (next word starts with an ASCII lowercase letter) |
 | `urls` | `https://a.com/x?y=1.` (the URL is skipped whole; trailing `.` is not part of it) |
 

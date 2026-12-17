@@ -174,6 +174,32 @@ fn initials() {
 }
 
 #[test]
+fn dari_list_enumerators() {
+    assert_eq!(
+        split("নিয়মাবলী: ১। প্রথম নিয়ম। ২। দ্বিতীয় নিয়ম।"),
+        ["নিয়মাবলী:", "১। প্রথম নিয়ম।", "২। দ্বিতীয় নিয়ম।"]
+    );
+    assert_eq!(
+        split("৩। গ্রাহক ১ জিবি ডাটা পাবেন।"),
+        ["৩। গ্রাহক ১ জিবি ডাটা পাবেন।"]
+    );
+    assert_eq!(split("১। প্রথম। ২। দ্বিতীয়।"), ["১। প্রথম।", "২। দ্বিতীয়।"]);
+    assert_eq!(split("1। first। 2। second।"), ["1। first।", "2। second।"]);
+    assert_eq!(split("ক। প্রথম। খ। দ্বিতীয়।"), ["ক। প্রথম।", "খ। দ্বিতীয়।"]);
+    assert_eq!(split("তালিকা\n২। স্যানিটেশন"), ["তালিকা\n২। স্যানিটেশন"]);
+    // A number ending a sentence is not an enumerator.
+    assert_eq!(
+        split("তার বয়স ২৫। সে ঢাকায় থাকে।"),
+        ["তার বয়স ২৫।", "সে ঢাকায় থাকে।"]
+    );
+    assert_eq!(split("১। প্রথম।"), ["১। প্রথম।"]);
+    assert_eq!(
+        split_with("১। প্রথম", &without("list_numbers")),
+        ["১।", "প্রথম"]
+    );
+}
+
+#[test]
 fn numbers_and_lists() {
     assert_eq!(
         split("পাইয়ের মান প্রায় ৩.১৪। আবার 3.14 লিখলেও চলে।"),

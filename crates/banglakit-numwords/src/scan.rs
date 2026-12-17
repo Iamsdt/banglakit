@@ -193,7 +193,8 @@ pub(crate) fn find(
         };
         if runs_into_span {
             i = next;
-        } else if let Some(found) = s.verbalize(&chunk) {
+        } else if let Some(mut found) = s.verbalize(&chunk) {
+            s.separate(&mut found, out.last().map_or(0, |f: &Found| f.end));
             i = found.end.max(next);
             s.floor = found.end;
             out.push(found);
@@ -271,6 +272,53 @@ impl Scan<'_> {
             ti += 1;
         }
         Some(ti)
+    }
+
+    /// Keeps a spoken form from running into a neighbouring letter: adds one
+    /// space after it when a letter follows, and before it when a letter
+    /// precedes (`১০০%সবাই` → `একশো শতাংশ সবাই`). Counters (`৫টাও`) read the
+    /// glued suffix as part of the word, so they are left as they are.
+    fn separate(&self, f: &mut Found, prev_end: usize) {
+        if f.id == VerbalizerId::Counter {
+            return;
+        }
+        let word_char = |c: char| is_word(c) && !is_digit(c);
+        // A span that ends in a letter consumed a word (`টাকা`, `মিনিট`): what
+        // follows is its inflection (`টাকার`), not a new word. The same goes
+        // for a classifier or ordinal suffix left unread (`১ম` with ordinals off).
+        let ends_in_word = f.end > 0 && self.ch(f.end - 1).is_some_and(word_char);
+        let suffix = CLASSIFIERS
+            .iter()
+            .chain(ORDINAL_SUFFIXES.iter())
+            .chain(DAY_SUFFIXES.iter())
+            .any(|w| self.match_at(f.end, w, self.limit).is_some());
+        let letter = |c: char| c.is_alphabetic() && !is_mark(c);
+        if !ends_in_word && !suffix && f.end < self.limit && self.ch(f.end).is_some_and(letter) {
+            f.spoken.push(' ');
+        }
+        if f.start > prev_end && f.start > 0 && self.ch(f.start - 1).is_some_and(word_char) {
+            f.spoken.insert(0, ' ');
+        }
+    }
+
+    /// End of a BD price suffix (`/-`, `/=`) written right after `end`, else `end`.
+    fn price_suffix_end(&self, end: usize) -> usize {
+        let marked = self.ch(end) == Some('/')
+            && matches!(self.ch(end + 1), Some('-' | '='))
+            && end + 2 <= self.limit;
+        let after = end + 2;
+        let ends_here = after >= self.limit
+            || !self
+                .ch(after)
+                .is_some_and(|c| is_word(c) || c == '-' || c == '=');
+        if marked && ends_here { after } else { end }
+    }
+
+    /// End of `word` written after `end` (one space allowed), else `end`.
+    /// An inflection after the word stays outside the span.
+    fn word_after(&self, end: usize, word: &str) -> Option<usize> {
+        let p = self.skip_one_space(end);
+        self.match_at(p, word, self.limit)
     }
 
     /// `i + 1` if a space is at `i`, else `i`.
@@ -723,12 +771,35 @@ impl Scan<'_> {
     fn time(&self, ch: &Chunk) -> Option<Found> {
         let (h, m, s) = self.parse_time(&ch.groups, &ch.seps)?;
         let am_pm = self.am_pm_after(ch.end).filter(|_| (1..=12).contains(&h));
-        let end = am_pm.map_or(ch.end, |(e, _)| e);
+        let mut end = am_pm.map_or(ch.end, |(e, _)| e);
+        let mut spoken = self.time_words(h, m, s, am_pm.map(|(_, pm)| pm), ch.start);
+        // `৯:৪৫ মিনিটে`: the written unit word is the one we would add.
+        for unit in ["মিনিট", "সেকেন্ড"] {
+            if spoken.ends_with(unit) {
+                if let Some(e) = self.word_after(end, unit) {
+                    end = e;
+                }
+            }
+        }
+        // `১০:৩০টা`, `১০:০০টায়`: the clock word is already in the spoken form.
+        if am_pm.is_none() {
+            let locative = self.match_at(end, "\u{99F}\u{9BE}\u{9AF}\u{9BC}", self.limit);
+            if let Some(e) = locative {
+                end = e;
+                spoken.push_str(if spoken.ends_with("মিনিট") {
+                    "ে"
+                } else {
+                    "য়"
+                });
+            } else if let Some(e) = self.match_at(end, "টা", self.limit) {
+                end = e;
+            }
+        }
         Some(Found {
             id: VerbalizerId::Time,
             start: ch.start,
             end,
-            spoken: self.time_words(h, m, s, am_pm.map(|(_, pm)| pm), ch.start),
+            spoken,
         })
     }
 
@@ -752,6 +823,7 @@ impl Scan<'_> {
         }
         if self.enabled(VerbalizerId::Percent) {
             if let Some(e) = self.percent_after(ch.end) {
+                let e = self.word_after(e, "শতাংশ").unwrap_or(e);
                 let spoken = format!("{} শতাংশ", self.signed_words(n, sign.is_some()));
                 return found(VerbalizerId::Percent, sign.unwrap_or(ch.start), e, spoken);
             }
@@ -791,7 +863,7 @@ impl Scan<'_> {
             return found(
                 VerbalizerId::Number,
                 sign.unwrap_or(ch.start),
-                ch.end,
+                self.price_suffix_end(ch.end),
                 self.signed_words(n, sign.is_some()),
             );
         }
@@ -800,12 +872,21 @@ impl Scan<'_> {
 
     fn currency(&self, ch: &Chunk, n: &Num, sign: Option<usize>) -> Option<Found> {
         let before = self.currency_before(ch.start);
+        let amount_end = self.price_suffix_end(ch.end);
         let (start, end, cur, unit_text, scale) = if let Some((s, cur)) = before {
             let scale = self.scale_after(ch.end);
-            let end = scale.map_or(ch.end, |(e, _)| e);
-            (s, end, cur, None, scale.map(|(_, w)| w))
+            let mut end = scale.map_or(amount_end, |(e, _)| e);
+            // `৳৫০০ টাকা`: the written word is the one we would add.
+            let mut written = None;
+            if let Some((e, c, w)) = self.currency_after(end) {
+                if c == cur {
+                    end = e;
+                    written = Some(w);
+                }
+            }
+            (s, end, cur, written, scale.map(|(_, w)| w))
         } else {
-            let (e, cur, written) = self.currency_after(ch.end)?;
+            let (e, cur, written) = self.currency_after(amount_end)?;
             (sign.unwrap_or(ch.start), e, cur, Some(written), None)
         };
         let negative = before.is_none() && sign.is_some();
@@ -1027,7 +1108,7 @@ impl Scan<'_> {
         if self.enabled(VerbalizerId::Percent) {
             if let Some(e) = self.percent_after(ch.end) {
                 spoken.push_str(" শতাংশ");
-                end = e;
+                end = self.word_after(e, "শতাংশ").unwrap_or(e);
             }
         }
         Some(Found {

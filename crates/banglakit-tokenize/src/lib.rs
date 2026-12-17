@@ -32,8 +32,6 @@
 mod abbrev;
 mod chars;
 mod config;
-mod emoji;
-mod emoji_table;
 mod sentence;
 mod tokenizer;
 mod web;

@@ -147,6 +147,13 @@ CASES_BD = [
     ("মোবাইল ০১৭১২-৩৪৫৬৭৮", "মোবাইল শূন্য এক সাত এক দুই তিন চার পাঁচ ছয় সাত আট"),
     ("ইমেইল rahim12@example.com", "ইমেইল rahim12@example.com"),
     ("MP3", "MP3"),
+    ("৯:৪৫ মিনিটে", "নয়টা পঁয়তাল্লিশ মিনিটে"),
+    ("৳৫০০ টাকা", "পাঁচশো টাকা"),
+    ("২০% শতাংশ", "বিশ শতাংশ"),
+    ("১০০%সবাই পাবেন", "একশো শতাংশ সবাই পাবেন"),
+    ("সবাই১০০", "সবাই একশো"),
+    ("৫০০/- টাকা", "পাঁচশো টাকা"),
+    ("৳৫০০/-", "পাঁচশো টাকা"),
 ]
 
 
@@ -300,3 +307,15 @@ def test_shared_verbalizer_across_threads():
         t.join()
     assert errors == []
     assert all(r == want for r in results)
+
+
+def test_price_suffix_explain_covers_slash_dash():
+    text = "৳৫০০/- টাকা"
+    (r,) = Verbalizer().explain(text)
+    assert r.text == text
+    assert r.spoken == "পাঁচশো টাকা"
+
+
+def test_bn_in_spacing_and_price():
+    assert verbalize("১০০%সবাই", locale="bn-IN") == "একশো শতাংশ সবাই"
+    assert verbalize("₹১,২০০/-", locale="bn-IN") == "এক হাজার দুইশো টাকা"

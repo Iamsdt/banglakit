@@ -26,6 +26,8 @@ fn text() -> impl Strategy<Value = String> {
         "(\\+|00)?88?0?[ -]?01[3-9][0-9]{8}",
         "(\\+91[ -]?|0)?[6-9][0-9]{4} ?[0-9]{5}",
         "[2-9][0-9]{3}[ -]?[0-9]{4}[ -]?[0-9]{4}",
+        "(\\+880[ -]?|\\(?0)[2-9][0-9]{0,3}\\)?[ -]?[0-9]{3,4}[ -]?[0-9]{3,5}",
+        "(\\+91[ -]?|0)[1-8][0-9]{1,3}[ -]?[2-7][0-9]{2,3}[ -]?[0-9]{3,4}",
         "[a-z0-9.+]{1,6}@[a-z]{1,5}\\.[a-z]{2,3}",
         Just("NID ".to_owned()),
         Just("জন্ম নিবন্ধন ".to_owned()),
@@ -117,7 +119,8 @@ fn every_kind_is_found_somewhere() {
     // Constructed values only; the Aadhaar one has a computed Verhoeff digit.
     let text = "NID 1234567890, জন্ম নিবন্ধন 20051234567890123, মোবাইল ০১৭১২৩৪৫৬৭৮, \
                 passport AB1234567; phone +91 98765 43210, Aadhaar 2345 6789 0124, \
-                PAN ABCPD1234E, passport J1234567, EPIC ABC1234567, mail a@b.co";
+                PAN ABCPD1234E, passport J1234567, EPIC ABC1234567, mail a@b.co, \
+                ফ্যাক্স ০২-৯৫৬৭৮৯০, fax +91 33 2412 3456";
     let found = all_kinds(Locale::BnBd, Confidence::Low).scan(text);
     let mut kinds: Vec<PiiKind> = found.iter().map(|d| d.kind).collect();
     kinds.sort();

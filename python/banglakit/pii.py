@@ -11,8 +11,8 @@ digits ০-৯ are recognized without normalizing the text first.
 >>> redact("মোবাইল ০১৭১২৩৪৫৬৭৮")
 'মোবাইল <BD_PHONE>'
 
-Kinds: ``"bd_nid"``, ``"bd_birth_reg"``, ``"bd_phone"``, ``"bd_passport"``
-(bn-BD default), ``"in_phone"``, ``"aadhaar"``, ``"pan"``, ``"in_passport"``,
+Kinds: ``"bd_nid"``, ``"bd_birth_reg"``, ``"bd_phone"``, ``"bd_landline"``,
+``"bd_passport"`` (bn-BD default), ``"in_phone"``, ``"in_landline"``, ``"aadhaar"``, ``"pan"``, ``"in_passport"``,
 ``"epic"`` (bn-IN default) and ``"email"`` (both). ``kinds=None`` uses the
 locale's defaults; any kind can be listed explicitly.
 

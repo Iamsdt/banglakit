@@ -13,6 +13,8 @@ _Kind: TypeAlias = Literal[
     "bd_birth_reg",
     "bd_phone",
     "in_phone",
+    "bd_landline",
+    "in_landline",
     "aadhaar",
     "pan",
     "bd_passport",

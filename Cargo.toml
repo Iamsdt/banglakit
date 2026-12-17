@@ -3,19 +3,19 @@ members = ["crates/*"]
 resolver = "3"
 
 [workspace.package]
-version = "0.0.1"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "Apache-2.0"
 repository = "https://github.com/Iamsdt/banglakit"
 
 [workspace.dependencies]
-banglakit-core = { path = "crates/banglakit-core", version = "0.0.1" }
-banglakit-normalize = { path = "crates/banglakit-normalize", version = "0.0.1" }
-banglakit-pii = { path = "crates/banglakit-pii", version = "0.0.1" }
-banglakit-numwords = { path = "crates/banglakit-numwords", version = "0.0.1" }
-banglakit-translit = { path = "crates/banglakit-translit", version = "0.0.1" }
-banglakit-tokenize = { path = "crates/banglakit-tokenize", version = "0.0.1" }
+banglakit-core = { path = "crates/banglakit-core", version = "0.1.0" }
+banglakit-normalize = { path = "crates/banglakit-normalize", version = "0.1.0" }
+banglakit-pii = { path = "crates/banglakit-pii", version = "0.1.0" }
+banglakit-numwords = { path = "crates/banglakit-numwords", version = "0.1.0" }
+banglakit-translit = { path = "crates/banglakit-translit", version = "0.1.0" }
+banglakit-tokenize = { path = "crates/banglakit-tokenize", version = "0.1.0" }
 pyo3 = { version = "0.30.1", features = ["abi3-py39"] }
 thiserror = "2"
 unicode-normalization = "0.1.26"

@@ -29,7 +29,7 @@ pub enum RuleId {
     Abbreviations,
     /// `"initials"`: no sentence end after a single letter (`এ. কে. এম.`, `J. K.`).
     Initials,
-    /// `"list_numbers"`: `১.` / `2.` at the start of a sentence is an enumerator.
+    /// `"list_numbers"`: `১.` / `২।` / `ক।` at the start of a sentence is an enumerator.
     ListNumbers,
     /// `"lowercase_next"`: no sentence end at `.` + space + ASCII lowercase.
     LowercaseNext,
@@ -118,7 +118,7 @@ impl RuleId {
                 "Does not end a sentence after a single letter (এ. কে. এম., J. K.), except sentence-final particles like না."
             }
             Self::ListNumbers => {
-                "Does not end a sentence at a number of up to 3 digits + . at the start of a sentence (১. 2.)."
+                "Does not end a sentence at a list enumerator: up to 3 digits + . or । (১. ২।), or a letter + । (ক।); a colon before it starts a new sentence."
             }
             Self::LowercaseNext => {
                 "Does not end a sentence at . when the next word starts with an ASCII lowercase letter."

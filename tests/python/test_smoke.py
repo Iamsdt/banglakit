@@ -5,7 +5,7 @@ from banglakit import normalize
 
 
 def test_version():
-    assert banglakit.__version__ == "0.0.1"
+    assert banglakit.__version__ == "0.1.0"
 
 
 def test_locale_default():

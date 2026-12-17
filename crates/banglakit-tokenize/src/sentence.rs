@@ -76,7 +76,19 @@ pub(crate) fn split<'a>(text: &'a str, cfg: &Config) -> Vec<Span<'a>> {
         if b.start.is_none() {
             b.start = Some((i, ci));
         }
-        let sentence_start = b.start.map_or(i, |(s, _)| s);
+        let mut sentence_start = b.start.map_or(i, |(s, _)| s);
+        // `নিয়মাবলী: ১। প্রথম`: an enumerator after a colon opens a new sentence.
+        if cfg.is_enabled(RuleId::ListNumbers)
+            && last_content == Some(':')
+            && sentence_start < i
+            && is_digit(c)
+            && prev.is_some_and(char::is_whitespace)
+            && text.get(i..).is_some_and(digits_then_dari)
+        {
+            b.close();
+            b.start = Some((i, ci));
+            sentence_start = i;
+        }
 
         // A URL is skipped as a whole: `?`, `!` and `.` inside it never end a sentence.
         let url = (cfg.is_enabled(RuleId::Urls)
@@ -141,7 +153,9 @@ fn decide(
     let after = |n: usize| text.get(i + n..).and_then(|r| r.chars().next());
     let yes = |b: bool| if b { Decision::End } else { Decision::No };
     match c {
-        DARI | DOUBLE_DARI => yes(on(RuleId::Dari)),
+        DARI => yes(on(RuleId::Dari)
+            && !(on(RuleId::ListNumbers) && dari_enumerator(text, i, sentence_start))),
+        DOUBLE_DARI => yes(on(RuleId::Dari)),
         '|' => {
             yes(on(RuleId::Pipe)
                 && last_content.is_some_and(|p| matches!(p, '\u{0980}'..='\u{09FF}')))
@@ -229,6 +243,25 @@ fn period_ends(
         return false;
     }
     !(cfg.is_enabled(RuleId::LowercaseNext) && lowercase_follows(text, i + 1))
+}
+
+/// True if the dari at byte `i` follows a list enumerator: 1-3 digits in an
+/// enumerator position, or one Bengali consonant letter (ক খ ...) that starts
+/// the sentence.
+fn dari_enumerator(text: &str, i: usize, sentence_start: usize) -> bool {
+    let (w_start, word) = word_before(text, i);
+    if word.is_empty() || w_start < sentence_start {
+        return false;
+    }
+    let mut chars = word.chars();
+    match (chars.next(), chars.next()) {
+        (Some('\u{0995}'..='\u{09B9}'), None) => w_start == sentence_start,
+        _ => {
+            word.chars().count() <= 3
+                && word.chars().all(is_digit)
+                && enumerator_position(text, w_start, sentence_start)
+        }
+    }
 }
 
 /// True if a number starting at byte `w_start` is in an enumerator position:
@@ -325,4 +358,10 @@ fn run_end(text: &str, i: usize, cfg: &Config) -> usize {
         break;
     }
     j
+}
+
+/// True if `r` starts with 1-3 digits followed directly by a dari.
+fn digits_then_dari(r: &str) -> bool {
+    let n = r.chars().take_while(|c| is_digit(*c)).count();
+    (1..=3).contains(&n) && r.chars().nth(n) == Some(DARI)
 }

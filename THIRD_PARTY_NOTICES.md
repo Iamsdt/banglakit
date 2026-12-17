@@ -52,8 +52,8 @@ SOFTWARE.
 
 ### Emoji property tables
 
-- **Files:** `crates/banglakit-normalize/src/chars/emoji_table.rs` and the identical copy
-  `crates/banglakit-tokenize/src/emoji_table.rs` (ranges of `Extended_Pictographic=Yes` and
+- **Files:** `crates/banglakit-core/src/emoji/table.rs` (shared by `banglakit-normalize` and
+  `banglakit-tokenize`; ranges of `Extended_Pictographic=Yes` and
   `Emoji_Presentation=Yes`)
 - **Source:** `emoji-data.txt`, Unicode 18.0.0 (2026-01-30),
   <https://www.unicode.org/Public/UCD/latest/ucd/emoji/emoji-data.txt>

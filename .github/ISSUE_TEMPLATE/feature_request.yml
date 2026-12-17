@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest a new rule, option or module
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options: [normalize, pii, numwords, tokenize, translit, new module, other]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you need, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example input and desired output
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Orthography or standards references. Do not paste code or tables from CC BY-NC-SA projects.

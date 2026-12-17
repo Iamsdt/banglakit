@@ -226,3 +226,17 @@ def test_errors():
         Tokenizer(enable=["x"])
     with pytest.raises(TypeError):
         Tokenizer(punct="yes")  # type: ignore[arg-type]
+
+
+def test_dari_list_enumerators():
+    assert tokenize.sentences("নিয়মাবলী: ১। প্রথম নিয়ম। ২। দ্বিতীয় নিয়ম।") == [
+        "নিয়মাবলী:",
+        "১। প্রথম নিয়ম।",
+        "২। দ্বিতীয় নিয়ম।",
+    ]
+    assert tokenize.sentences("৩। গ্রাহক ১ জিবি ডাটা পাবেন।") == ["৩। গ্রাহক ১ জিবি ডাটা পাবেন।"]
+    assert tokenize.sentences("তার বয়স ২৫। সে ঢাকায় থাকে।") == [
+        "তার বয়স ২৫।",
+        "সে ঢাকায় থাকে।",
+    ]
+    assert tokenize.sentences("১। প্রথম", disable=["list_numbers"]) == ["১।", "প্রথম"]

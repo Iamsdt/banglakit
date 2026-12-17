@@ -2,12 +2,12 @@
 
 Fast, transparent Bengali (Bangla) text normalization, PII detection, spoken-form numbers for TTS, Avro phonetic transliteration and sentence / word tokenization: a Rust core with a Python API. Locales `bn-BD` (default) and `bn-IN`.
 
-**Status: pre-alpha.** The API can still change. The package is not yet published on PyPI.
+**Status: alpha (0.1.0).** The API can still change. Docs: https://iamsdt.github.io/banglakit/ · [Changelog](https://github.com/Iamsdt/banglakit/blob/main/CHANGELOG.md)
 
 ## Install
 
 ```bash
-pip install banglakit        # not published yet
+pip install banglakit
 ```
 
 From source (needs Rust and [maturin](https://www.maturin.rs)):
@@ -55,7 +55,7 @@ redact(text, style="mask:4")    # keep the last 4 digits
 scan("আধার 2345 6789 0124", locale="bn-IN")   # Aadhaar, Verhoeff-checked: confidence 'verified'
 ```
 
-`bn-BD`: NID, birth registration, mobile, passport, e-mail. `bn-IN`: mobile, Aadhaar, PAN, passport, voter ID (EPIC), e-mail. Each detection has a confidence (`verified` = checksum, `medium` = keyword nearby or unambiguous shape, `low` = shape only). Formats, sources and false-positive rules: [docs/pii.md](docs/pii.md). Rust (single thread) scans about 180 MB/s of Bengali text with the `bn-BD` defaults.
+`bn-BD`: NID, birth registration, mobile, passport, e-mail. `bn-IN`: mobile, Aadhaar, PAN, passport, voter ID (EPIC), e-mail. Each detection has a confidence (`verified` = checksum, `medium` = keyword nearby or unambiguous shape, `low` = shape only). Formats, sources and false-positive rules: [docs/pii.md](https://github.com/Iamsdt/banglakit/blob/main/docs/pii.md). Rust (single thread) scans about 180 MB/s of Bengali text with the `bn-BD` defaults.
 
 ## Numbers to words (TTS)
 
@@ -76,7 +76,7 @@ for r in v.explain("দাম ৳৫০, ছাড় ১০%"):  # which verbal
     print(r.verbalizer, r.text, "->", r.spoken)
 ```
 
-Verbalizers (each can be disabled): `ids`, `date`, `time`, `currency`, `percent`, `ordinal`, `year`, `counter`, `range`, `number`. Number words come from Unicode CLDR, cross-checked against Wiktionary; every difference, the bn-BD vs bn-IN conventions (লাখ/লক্ষ, বিশ/কুড়ি, ₹ = রুপি/টাকা, clock-hour forms) and the open questions are in [docs/numwords.md](docs/numwords.md). Rust (single thread) verbalizes about 108 MB/s of Bengali text, about 620 MB/s with `verbalize_batch` on 12 threads.
+Verbalizers (each can be disabled): `ids`, `date`, `time`, `currency`, `percent`, `ordinal`, `year`, `counter`, `range`, `number`. Number words come from Unicode CLDR, cross-checked against Wiktionary; every difference, the bn-BD vs bn-IN conventions (লাখ/লক্ষ, বিশ/কুড়ি, ₹ = রুপি/টাকা, clock-hour forms) and the open questions are in [docs/numwords.md](https://github.com/Iamsdt/banglakit/blob/main/docs/numwords.md). Rust (single thread) verbalizes about 108 MB/s of Bengali text, about 620 MB/s with `verbalize_batch` on 12 threads.
 
 ## Transliteration (Avro phonetic)
 
@@ -94,7 +94,7 @@ for s in t.explain("আমি ami 10:30 a@b.com"):    # what was converted or ke
     print(s.kind, repr(s.text), "->", repr(s.output))
 ```
 
-Avro is a rule transliterator, not a dictionary: `bhalo` gives ভাল, `bhalO` gives ভালো. The rules come from the [okkhor](https://crates.io/crates/okkhor) crate (MIT); its evaluation against the reference Avro grammar, the deviations we fix or document, and the limits are in [docs/translit.md](docs/translit.md). Rust transliterates about 13 MB/s of romanized text on one thread, about 99 MB/s with `transliterate_batch` on 12 threads.
+Avro is a rule transliterator, not a dictionary: `bhalo` gives ভাল, `bhalO` gives ভালো. The rules come from the [okkhor](https://crates.io/crates/okkhor) crate (MIT); its evaluation against the reference Avro grammar, the deviations we fix or document, and the limits are in [docs/translit.md](https://github.com/Iamsdt/banglakit/blob/main/docs/translit.md). Rust transliterates about 13 MB/s of romanized text on one thread, about 99 MB/s with `transliterate_batch` on 12 threads.
 
 ## Sentence and word tokenizer
 
@@ -113,7 +113,7 @@ t = Tokenizer(newlines="line", punct=False, disable=["ellipsis"], abbreviations=
 t.sentences_batch(texts)                       # all cores
 ```
 
-`.` after abbreviations (`ডা.`, `মো.`, `(সা.)`, `Dr.`), initials (`এ. কে.`), decimals and list numbers does not end a sentence; closing quotes stay with their sentence; Bengali words keep ZWJ / ZWNJ, hasanta and nukta; URLs, e-mails and emoji sequences are single tokens. Every rule can be switched off; rules, the abbreviation list and its sources are in [docs/tokenize.md](docs/tokenize.md). Rust (single thread) splits sentences at about 420 MB/s and words at about 245 MB/s (about 1,900 / 750 MB/s with the batch functions on 12 threads); from Python `sentences` runs at about 130 MB/s, `words` at 70 MB/s.
+`.` after abbreviations (`ডা.`, `মো.`, `(সা.)`, `Dr.`), initials (`এ. কে.`), decimals and list numbers does not end a sentence; closing quotes stay with their sentence; Bengali words keep ZWJ / ZWNJ, hasanta and nukta; URLs, e-mails and emoji sequences are single tokens. Every rule can be switched off; rules, the abbreviation list and its sources are in [docs/tokenize.md](https://github.com/Iamsdt/banglakit/blob/main/docs/tokenize.md). Rust (single thread) splits sentences at about 420 MB/s and words at about 245 MB/s (about 1,900 / 750 MB/s with the batch functions on 12 threads); from Python `sentences` runs at about 130 MB/s, `words` at 70 MB/s.
 
 ## Profiles
 
@@ -127,11 +127,11 @@ Digits, e-mails, URLs and emoji are kept in every profile; change them with the 
 
 ## Transparent by design
 
-- Every rule has a name and is documented with its reasoning and examples in [docs/rules.md](docs/rules.md).
+- Every rule has a name and is documented with its reasoning and examples in [docs/rules.md](https://github.com/Iamsdt/banglakit/blob/main/docs/rules.md).
 - Every rule can be switched off (`disable=["zero_width"]`) and the rule order is fixed and listed (`Normalizer.rules()`).
 - `Normalizer.explain(text)` returns the list of rules that actually changed the text, with the text before and after each one.
 
-Differences from other Bengali normalizers: [docs/differences.md](docs/differences.md).
+Differences from other Bengali normalizers: [docs/differences.md](https://github.com/Iamsdt/banglakit/blob/main/docs/differences.md).
 
 ## Benchmarks
 
@@ -147,11 +147,11 @@ Machine: AMD Ryzen 5 5600G (12 logical cores). Corpus: first 100 MB (104,857,438
 | banglakit `mt` (Rust) | 108 | 592 | 45x / 248x |
 
 On 1 GiB of CC-100 Bengali, banglakit holds the same speed: `standard` 97 MB/s single / 319 MB/s batch from Python, 118 / 682 MB/s in Rust.
-Full tables: [100 MB](bench/results/2026-12-17-v0.1-100mb.md), [1 GiB](bench/results/2026-12-17-v0.1-1gb.md).
-Accuracy vs csebuetnlp on our 202 test cases: see [bench/results/parity.md](bench/results/parity.md) and every difference explained in [docs/differences.md](docs/differences.md).
+Full tables: [100 MB](https://github.com/Iamsdt/banglakit/blob/main/bench/results/2026-12-17-v0.1-100mb.md), [1 GiB](https://github.com/Iamsdt/banglakit/blob/main/bench/results/2026-12-17-v0.1-1gb.md).
+Accuracy vs csebuetnlp on our 202 test cases: see [bench/results/parity.md](https://github.com/Iamsdt/banglakit/blob/main/bench/results/parity.md) and every difference explained in [docs/differences.md](https://github.com/Iamsdt/banglakit/blob/main/docs/differences.md).
 
 Reproduce with `python bench/run_all.py --corpus data/bn-100mb.txt` (see the docstring for the setup).
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache-2.0. See [LICENSE](https://github.com/Iamsdt/banglakit/blob/main/LICENSE) and [NOTICE](https://github.com/Iamsdt/banglakit/blob/main/NOTICE).

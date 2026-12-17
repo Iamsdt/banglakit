@@ -3,11 +3,12 @@
 //! Everything here is `pub(crate)`: rules use these helpers so that the
 //! character classes are defined once.
 
-use std::cmp::Ordering;
-
-mod emoji_table;
-
-pub(crate) use emoji_table::{EMOJI_PRESENTATION, EXTENDED_PICTOGRAPHIC};
+// Emoji classes live in `banglakit_core::emoji`, shared with the tokenizer.
+pub(crate) use banglakit_core::emoji::{
+    is_cluster as is_emoji_cluster, is_extended_pictographic, is_modifier as is_emoji_modifier,
+    is_part as is_emoji_part, is_presentation as is_emoji_presentation, is_start as is_emoji_start,
+    is_variation_selector,
+};
 
 /// U+09CD BENGALI SIGN VIRAMA (hasanta).
 pub(crate) const HASANTA: char = '\u{09CD}';
@@ -43,12 +44,6 @@ pub(crate) const DOUBLE_DARI: char = '\u{0965}';
 pub(crate) const ZWJ: char = '\u{200D}';
 /// U+200C ZERO WIDTH NON-JOINER.
 pub(crate) const ZWNJ: char = '\u{200C}';
-/// U+FE0F VARIATION SELECTOR-16 (emoji presentation).
-pub(crate) const VS16: char = '\u{FE0F}';
-/// U+FE0E VARIATION SELECTOR-15 (text presentation).
-pub(crate) const VS15: char = '\u{FE0E}';
-/// U+20E3 COMBINING ENCLOSING KEYCAP.
-pub(crate) const KEYCAP: char = '\u{20E3}';
 /// Bengali digits zero to nine (U+09E6..=U+09EF), indexed by value.
 pub(crate) const BENGALI_DIGITS: [char; 10] = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
@@ -150,199 +145,9 @@ pub(crate) const fn is_bengali_digit(c: char) -> bool {
     matches!(c, '\u{09E6}'..='\u{09EF}')
 }
 
-/// True if `c` can start an emoji: `Extended_Pictographic=Yes` (Unicode
-/// `emoji-data.txt`, see [`EXTENDED_PICTOGRAPHIC`]) or a regional indicator
-/// (U+1F1E6..=U+1F1FF, the halves of flag pairs).
-///
-/// Digits, `#` and `*` are false: they are emoji only inside keycap sequences.
-pub(crate) fn is_emoji_start(c: char) -> bool {
-    c >= '\u{00A9}' && (is_regional_indicator(c) || in_table(EXTENDED_PICTOGRAPHIC, c))
-}
-
-/// True if `c` has `Extended_Pictographic=Yes`. Unlike [`is_emoji_start`] this
-/// excludes regional indicators: only these chars join emoji ZWJ sequences
-/// (UAX #29 rule GB11).
-pub(crate) fn is_extended_pictographic(c: char) -> bool {
-    c >= '\u{00A9}' && in_table(EXTENDED_PICTOGRAPHIC, c)
-}
-
-/// True if `c` has `Emoji_Presentation=Yes` (shown as emoji by default).
-pub(crate) fn is_emoji_presentation(c: char) -> bool {
-    c >= '\u{231A}' && in_table(EMOJI_PRESENTATION, c)
-}
-
-/// Binary search in a sorted table of disjoint inclusive ranges.
-fn in_table(table: &[(char, char)], c: char) -> bool {
-    table
-        .binary_search_by(|&(lo, hi)| {
-            if hi < c {
-                Ordering::Less
-            } else if lo > c {
-                Ordering::Greater
-            } else {
-                Ordering::Equal
-            }
-        })
-        .is_ok()
-}
-
-/// True for the keycap bases `0`-`9`, `#` and `*`.
-const fn is_keycap_base(c: char) -> bool {
-    matches!(c, '0'..='9' | '#' | '*')
-}
-
-/// True if the grapheme cluster `g` is shown as an emoji.
-///
-/// Text-default pictographs such as `©`, `™`, `▶` count only with VS16 (U+FE0F);
-/// a cluster with VS15 (U+FE0E, text presentation requested) is never emoji.
-/// True when any of these holds:
-/// - it contains an `Emoji_Presentation` char (covers single regional indicators);
-/// - it starts with a pictograph or keycap base and contains VS16;
-/// - it contains a skin tone modifier U+1F3FB..=U+1F3FF;
-/// - it is a ZWJ sequence: starts with a pictograph and has ZWJ + pictograph;
-/// - it is a regional-indicator pair (flag);
-/// - it is a keycap: `[0-9#*]`, optional VS16, U+20E3.
-///
-/// The first char must be a pictograph, an `Emoji_Presentation` char, a skin
-/// tone modifier, a keycap base or a regional indicator: a letter followed by a
-/// modifier is not an emoji cluster.
-///
-/// Callers pass clusters from `unicode-segmentation` (`graphemes(true)`).
-pub(crate) fn is_emoji_cluster(g: &str) -> bool {
-    let mut chars = g.chars();
-    let Some(first) = chars.next() else {
-        return false;
-    };
-    if g.contains(VS15) {
-        return false;
-    }
-    // Keycap: base, optional VS16, U+20E3, nothing else.
-    if is_keycap_base(first) {
-        let rest = chars.as_str();
-        let rest = rest.strip_prefix(VS16).unwrap_or(rest);
-        return rest == "\u{20E3}";
-    }
-    if is_regional_indicator(first) {
-        return true;
-    }
-    // A cluster based on a letter (`"\u{0985}\u{1F3FD}"`: a skin tone glued to a
-    // Bengali letter) is text; callers split the emoji tail off themselves.
-    if !(is_emoji_start(first) || is_emoji_presentation(first) || is_emoji_modifier(first)) {
-        return false;
-    }
-    let pictographic = is_emoji_start(first);
-    let mut prev = first;
-    for c in g.chars() {
-        if is_emoji_presentation(c) || is_emoji_modifier(c) {
-            return true;
-        }
-        if pictographic && (c == VS16 || (prev == ZWJ && is_emoji_start(c))) {
-            return true;
-        }
-        prev = c;
-    }
-    false
-}
-
-/// True for regional indicator symbols U+1F1E6..=U+1F1FF.
-pub(crate) const fn is_regional_indicator(c: char) -> bool {
-    matches!(c, '\u{1F1E6}'..='\u{1F1FF}')
-}
-
-/// True for the skin tone modifiers U+1F3FB..=U+1F3FF.
-pub(crate) const fn is_emoji_modifier(c: char) -> bool {
-    matches!(c, '\u{1F3FB}'..='\u{1F3FF}')
-}
-
-/// True for the variation selectors VS15 (U+FE0E) and VS16 (U+FE0F).
-pub(crate) const fn is_variation_selector(c: char) -> bool {
-    matches!(c, VS15 | VS16)
-}
-
-/// True for code points that continue an emoji but never start one: skin tone
-/// modifiers, VS16, the keycap mark U+20E3 and tag characters U+E0020..=U+E007F.
-/// ZWJ is not included; callers decide about joiners themselves.
-pub(crate) const fn is_emoji_component(c: char) -> bool {
-    is_emoji_modifier(c) || matches!(c, VS16 | KEYCAP | '\u{E0020}'..='\u{E007F}')
-}
-
-/// True if `c` can be part of an emoji sequence (a start or a component).
-pub(crate) fn is_emoji_part(c: char) -> bool {
-    is_emoji_start(c) || is_emoji_component(c)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn emoji_start() {
-        assert!(is_emoji_start('👍'));
-        assert!(is_emoji_start('🇧'), "regional indicator");
-        assert!(is_emoji_start('©'), "Extended_Pictographic");
-        assert!(is_emoji_start('👨'));
-        assert!(!is_emoji_start('1'));
-        assert!(!is_emoji_start('#'));
-        assert!(!is_emoji_start('*'));
-        assert!(!is_emoji_start('ক'));
-        assert!(!is_emoji_start('a'));
-        assert!(!is_emoji_start(ZWJ));
-        assert!(
-            !is_emoji_start('\u{1F3FD}'),
-            "skin tone is a modifier, not a start"
-        );
-    }
-
-    #[test]
-    fn emoji_tables_are_sorted_and_disjoint() {
-        for table in [EXTENDED_PICTOGRAPHIC, EMOJI_PRESENTATION] {
-            for w in table.windows(2) {
-                assert!(w[0].0 <= w[0].1 && w[0].1 < w[1].0, "{w:?}");
-            }
-        }
-    }
-
-    #[test]
-    fn emoji_clusters() {
-        for g in [
-            "\u{1F44D}",                                   // 👍 Emoji_Presentation
-            "\u{1F44D}\u{1F3FD}",                          // 👍🏽 modifier
-            "\u{2764}\u{FE0F}",                            // ❤️ text-default + VS16
-            "\u{00A9}\u{FE0F}",                            // ©️
-            "\u{2764}\u{FE0F}\u{200D}\u{1F525}",           // ❤️‍🔥
-            "\u{1F3F3}\u{FE0F}\u{200D}\u{1F308}",          // 🏳️‍🌈
-            "\u{1F469}\u{1F3FD}\u{200D}\u{1F4BB}",         // 👩🏽‍💻
-            "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}", // 👨‍👩‍👧
-            "\u{0023}\u{FE0F}\u{20E3}",                    // #️⃣
-            "\u{0031}\u{20E3}",                            // 1⃣ keycap without VS16
-            "\u{1F1E7}\u{1F1E9}",                          // 🇧🇩
-        ] {
-            assert!(is_emoji_cluster(g), "{g:?} should be emoji");
-        }
-        for g in [
-            "",
-            "1",
-            "#",
-            "*",
-            "a",
-            "\u{0995}", // ক
-            "\u{00A9}",
-            "\u{00AE}",
-            "\u{2122}",
-            "\u{203C}",
-            "\u{2194}",
-            "\u{25B6}",
-            "\u{263A}",
-            "\u{2764}\u{FE0E}",         // ❤︎ text presentation requested
-            "\u{231A}\u{FE0E}",         // ⌚︎ Emoji_Presentation but text requested
-            "\u{0995}\u{FE0F}",         // VS16 on a Bengali letter
-            "1\u{FE0F}",                // VS16 digit without keycap mark
-            "\u{0995}\u{09CD}\u{200D}", // Bengali ZWJ
-            "\u{0985}\u{1F3FD}",        // skin tone glued to a Bengali letter
-        ] {
-            assert!(!is_emoji_cluster(g), "{g:?} should not be emoji");
-        }
-    }
 
     #[test]
     fn bengali_extended() {
@@ -351,19 +156,6 @@ mod tests {
         assert!(is_bengali_extended('\u{1CF6}'));
         assert!(!is_bengali_extended('\u{1CF4}'));
         assert!(!is_bengali_extended('\u{0915}'));
-    }
-
-    #[test]
-    fn emoji_components() {
-        assert!(is_emoji_modifier('\u{1F3FB}'));
-        assert!(is_emoji_modifier('\u{1F3FF}'));
-        assert!(!is_emoji_modifier('\u{1F3FA}'));
-        assert!(is_emoji_component(VS16));
-        assert!(is_emoji_component('\u{1F3FD}'));
-        assert!(is_emoji_component('\u{20E3}'), "keycap");
-        assert!(is_emoji_component('\u{E0062}'), "tag");
-        assert!(!is_emoji_component(ZWJ), "joiners are handled by callers");
-        assert!(!is_emoji_component('a'));
     }
 
     #[test]
