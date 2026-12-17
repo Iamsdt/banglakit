@@ -1,0 +1,113 @@
+---
+title: banglakit.pii
+description: Python API reference for banglakit.pii.
+sidebar:
+  order: 2
+---
+
+Module guide: [PII detection](../../../guides/pii/). Signatures from `python/banglakit/pii.pyi`.
+
+```python
+from banglakit.pii import Detection, Scanner, redact, redact_batch, scan, scan_batch
+```
+
+## Types
+
+| name | values |
+|---|---|
+| `Locale` | `"bn-BD"`, `"bn-IN"` |
+| `Kind` | `"bd_nid"`, `"bd_birth_reg"`, `"bd_phone"`, `"in_phone"`, `"aadhaar"`, `"pan"`, `"bd_passport"`, `"in_passport"`, `"epic"`, `"email"` |
+| `Confidence` | `"low"`, `"medium"`, `"verified"` |
+| `Style` | `"label"`, `"remove"`, `"mask"`, `"mask:N"`, `"mask:C:N"` |
+
+## `scan`
+
+```python
+def scan(
+    text: str,
+    *,
+    locale: Locale = "bn-BD",
+    kinds: Sequence[Kind] | None = None,
+    min_confidence: Confidence = "low",
+) -> list[Detection]: ...
+```
+
+`kinds=None` means the locale's default kinds.
+
+## `scan_batch`
+
+```python
+def scan_batch(
+    texts: Sequence[str],
+    *,
+    locale: Locale = "bn-BD",
+    kinds: Sequence[Kind] | None = None,
+    min_confidence: Confidence = "low",
+    threads: int | None = None,
+) -> list[list[Detection]]: ...
+```
+
+## `redact`
+
+```python
+def redact(
+    text: str,
+    *,
+    locale: Locale = "bn-BD",
+    kinds: Sequence[Kind] | None = None,
+    min_confidence: Confidence = "medium",
+    style: Style = "label",
+) -> str: ...
+```
+
+Note the default `min_confidence="medium"` (unlike `scan`).
+
+## `redact_batch`
+
+```python
+def redact_batch(
+    texts: Sequence[str],
+    *,
+    locale: Locale = "bn-BD",
+    kinds: Sequence[Kind] | None = None,
+    min_confidence: Confidence = "medium",
+    style: Style = "label",
+    threads: int | None = None,
+) -> list[str]: ...
+```
+
+## `Scanner`
+
+```python
+class Scanner:
+    def __new__(
+        cls, *,
+        locale: Locale = "bn-BD",
+        kinds: Sequence[Kind] | None = None,
+        min_confidence: Confidence = "low",
+    ) -> Scanner: ...
+
+    def scan(self, text: str) -> list[Detection]: ...
+    def scan_batch(self, texts: Sequence[str], threads: int | None = None) -> list[list[Detection]]: ...
+    def redact(self, text: str, *, style: Style = "label") -> str: ...
+    def redact_batch(self, texts: Sequence[str], *, style: Style = "label", threads: int | None = None) -> list[str]: ...
+    def detectors(self) -> list[tuple[str, str]]: ...
+    @property
+    def locale(self) -> Locale: ...
+    @property
+    def min_confidence(self) -> Confidence: ...
+```
+
+Thread-safe. A `Scanner` uses its own `min_confidence` for both `scan` and `redact`.
+
+## `Detection`
+
+| attribute | type | meaning |
+|---|---|---|
+| `kind` | `Kind` | what was found |
+| `confidence` | `Confidence` | how sure |
+| `start`, `end` | `int` | code-point indices in the Python string (`end` exclusive): `text[d.start:d.end] == d.text` |
+| `byte_start`, `byte_end` | `int` | offsets in the UTF-8 encoding |
+| `text` | `str` | the matched text exactly as written (Bengali digits kept) |
+
+Immutable, hashable, comparable.

@@ -1,0 +1,76 @@
+---
+title: banglakit.tokenize
+description: Python API reference for banglakit.tokenize.
+sidebar:
+  order: 4
+---
+
+Module guide: [Tokenize](../../../guides/tokenize/). Signatures from `python/banglakit/tokenize.pyi`.
+
+```python
+from banglakit.tokenize import (
+    Token, Tokenizer, abbreviations, sentences, sentences_batch,
+    tokens, tokens_batch, words, words_batch,
+)
+```
+
+## Types
+
+| name | values |
+|---|---|
+| `Locale` | `"bn-BD"`, `"bn-IN"` |
+| `Newlines` | `"paragraph"`, `"line"` |
+| `Kind` | `"word"`, `"number"`, `"punct"`, `"url"`, `"email"`, `"emoji"`, `"symbol"`, `"other"` |
+| `RuleId` | `"dari"`, `"question"`, `"period"`, `"ellipsis"`, `"pipe"`, `"closing_quotes"`, `"abbreviations"`, `"initials"`, `"list_numbers"`, `"lowercase_next"`, `"urls"`, `"emails"`, `"numbers"`, `"emoji"`, `"apostrophes"`, `"hyphenated"`, `"split_scripts"` |
+
+## Module functions
+
+```python
+def sentences(text: str, *, locale: Locale = "bn-BD", **options) -> list[str]: ...
+def words(text: str, *, locale: Locale = "bn-BD", **options) -> list[str]: ...
+def tokens(text: str, *, locale: Locale = "bn-BD", **options) -> list[Token]: ...
+
+def sentences_batch(texts, *, locale="bn-BD", threads=None, **options) -> list[list[str]]: ...
+def words_batch(texts, *, locale="bn-BD", threads=None, **options) -> list[list[str]]: ...
+def tokens_batch(texts, *, locale="bn-BD", threads=None, **options) -> list[list[Token]]: ...
+
+def abbreviations(*, locale: Locale = "bn-BD") -> list[str]: ...
+```
+
+Options (`None` keeps the default): `newlines: Newlines`, `punct: bool`, `abbreviations: Sequence[str]` (added to the built-in list), `enable: Sequence[RuleId]`, `disable: Sequence[RuleId]`.
+
+## `Tokenizer`
+
+```python
+class Tokenizer:
+    def __new__(
+        cls, *,
+        locale: Locale = "bn-BD",
+        newlines: Newlines | None = None,
+        punct: bool | None = None,
+        abbreviations: Sequence[str] | None = None,
+        enable: Sequence[RuleId] | None = None,
+        disable: Sequence[RuleId] | None = None,
+    ) -> Tokenizer: ...
+
+    def sentences(self, text: str) -> list[str]: ...
+    def words(self, text: str) -> list[str]: ...
+    def tokens(self, text: str) -> list[Token]: ...
+    def sentences_batch(self, texts, threads=None) -> list[list[str]]: ...
+    def words_batch(self, texts, threads=None) -> list[list[str]]: ...
+    def tokens_batch(self, texts, threads=None) -> list[list[Token]]: ...
+    def rules(self) -> list[tuple[str, str]]: ...
+    @property
+    def locale(self) -> Locale: ...
+```
+
+`rules()` lists the rules that are enabled, with descriptions.
+
+## `Token`
+
+| attribute | meaning |
+|---|---|
+| `text` | the token text |
+| `kind` | `Kind` |
+| `start`, `end` | code-point indices: `text[t.start:t.end] == t.text` |
+| `byte_start`, `byte_end` | UTF-8 offsets |

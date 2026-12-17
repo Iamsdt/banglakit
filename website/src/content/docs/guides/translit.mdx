@@ -1,0 +1,173 @@
+---
+title: Transliterate (Avro)
+description: Avro phonetic transliteration from Latin script to Bengali, keeping URLs, e-mails and Bengali text.
+sidebar:
+  order: 5
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+`translit` (v0.4) converts romanized Bengali typed with the **Avro phonetic** rules ("Banglish": `ami tomake bhalobasi`) into Bengali script. The rule engine is the [`okkhor`](https://crates.io/crates/okkhor) crate (MIT); banglakit wraps it and adds what it does not do: it never panics on non-ASCII input, keeps URLs, e-mail addresses and already-Bengali text untouched, fixes one deviation from the reference rules (`:` before a digit), offers a verbatim escape, and explains which spans were converted.
+
+## Quick start
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.translit import Transliterator, avro
+
+    avro("ami bangla likhi.")                         # 'আমি বাংলা লিখি।'
+    avro("kemon achO? 10:30 e asho")                  # 'কেমন আছো? ১০:৩০ এ আশ'
+    avro("ami banglakit use kori https://x.com")      # URL kept: 'আমি বাংলাকিত উসে করি https://x.com'
+    avro("ami {banglakit} use kori", verbatim=True)   # 'আমি banglakit উসে করি'
+
+    t = Transliterator(keep_digits=True)              # build once, reuse
+    t.transliterate("ami 10 taka")
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::translit::{avro_to_bengali, Config, Transliterator};
+
+    avro_to_bengali("ami bangla likhi.", Locale::BnBd);   // "আমি বাংলা লিখি।"
+
+    let mut config = Config::default();
+    config.verbatim = true;
+    let t = Transliterator::new(Locale::BnBd, config);
+    t.transliterate("ami {banglakit} use kori https://x.com");  // Cow<str>
+    // "আমি banglakit উসে করি https://x.com"
+    ```
+  </TabItem>
+</Tabs>
+
+## What Avro phonetic gives, and what it does not
+
+Avro phonetic is a **rule** transliterator: the output follows from the letters typed, not from a dictionary. So the inherent vowel is not written, and `o` after a consonant is silent. Use capital `O` for the ো-kar.
+
+| typed | output | note |
+|---|---|---|
+| `bhalo` | ভাল | `o` = inherent vowel |
+| `bhalO` / `valO` | ভালো | capital `O` = ো-kar |
+| `kemon acho` | কেমন আছ | |
+| `kemon achO` | কেমন আছো | |
+| `ami tomake bhalobasi` | আমি তমাকে ভালবাসি | `tOmake` gives তোমাকে |
+| `kShoma`, `kkhoma` | ক্ষমা | |
+| `rrito`, `krrishok` | ঋত, কৃশক | `rri` = ঋ / ৃ |
+| <code>ut&#96;&#96;sob</code> | উৎসব | <code>t&#96;&#96;</code> = ৎ |
+| `ba^sh` | বাঁশ | `^` = ঁ |
+| `du:kho` | দুঃখ | `:` = ঃ |
+| `ami bangla likhi.` | আমি বাংলা লিখি। | `.` = দাড়ি; <code>.&#96;</code> keeps a full stop |
+
+Avro Keyboard (the Windows app) also has an autocorrect dictionary that turns `bhalo` into ভালো. That is a separate word list, **out of scope** here; type the capital-`O` form for the same result.
+
+## Segments: what is converted, what is kept
+
+The input is split into named segments first. Only `phonetic` and `number` segments change.
+
+| segment kind | what | output |
+|---|---|---|
+| `phonetic` | ASCII text outside the spans below | Avro conversion |
+| `number` | ASCII or Bengali digits, with `.` `,` `:` between digits | ASCII digits become ০–৯ (`10:30` gives `১০:৩০`, `1.5` gives `১.৫`); Bengali digits and separators kept; with `keep_digits` ASCII digits stay |
+| `non_ascii` | any non-ASCII text: Bengali, emoji, accented letters | unchanged |
+| `url` | `http://`, `https://`, `ftp://`, `www.` links, and bare domains with a common TLD (`x.com`, `example.com.bd`) | unchanged (`keep_urls`, default on) |
+| `email` | `local@domain.tld` | unchanged (`keep_emails`, default on) |
+| `verbatim` | `{...}` (no nesting; an unclosed `{` is ordinary text) | the text inside, braces removed (`verbatim`, default off) |
+
+Bare-domain TLDs recognized: `com net org edu gov info io co me app dev ai xyz bd in uk us`.
+
+## Options
+
+| option (Python kwarg / Rust `Config` field) | default | meaning |
+|---|---|---|
+| `keep_urls` | `True` | URLs and bare domains stay as typed |
+| `keep_emails` | `True` | e-mail addresses stay as typed |
+| `keep_digits` | `False` | ASCII digits stay ASCII (Avro writes ০–৯) |
+| `verbatim` | `False` | `{...}` spans are copied without the braces |
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    avro("10 taka", keep_digits=True)          # '10 তাকা'
+    avro("ami x.com", keep_urls=False)         # 'আমি এক্স।চম'  (the domain is transliterated)
+    avro("a@b.com ami", keep_emails=False)     # 'আ@ব।চম আমি'
+    ```
+
+    The same keyword options are accepted by `avro`, `avro_batch` and `Transliterator(...)`.
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    let mut config = Config::default();
+    config.keep_digits = true;
+    config.keep_urls = false;
+    config.keep_emails = false;
+    config.verbatim = true;
+    ```
+  </TabItem>
+</Tabs>
+
+## Explain
+
+`explain(text)` lists the segments with their kind, the original text and what it became.
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    t = Transliterator(keep_digits=True)
+    for s in t.explain("আমি ami 10:30 a@b.com"):
+        print(s.kind, repr(s.text), "->", repr(s.output))
+    # non_ascii 'আমি' -> 'আমি'
+    # phonetic ' ami ' -> ' আমি '
+    # number '10:30' -> '10:30'
+    # phonetic ' ' -> ' '
+    # email 'a@b.com' -> 'a@b.com'
+    ```
+
+    `Segment` has `kind`, `text`, `output`, `start`, `end` (code points), `byte_start`, `byte_end`.
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    let t = Transliterator::new(Locale::BnBd, Config::default());
+    for s in t.explain("আমি ami 10:30 a@b.com") {
+        println!("{} {:?} -> {:?}", s.kind, s.text, s.output);
+    }
+    // non_ascii "আমি" -> "আমি"
+    // phonetic " ami " -> " আমি "
+    // number "10:30" -> "১০:৩০"
+    // phonetic " " -> " "
+    // email "a@b.com" -> "a@b.com"
+    ```
+  </TabItem>
+</Tabs>
+
+## Batch
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.translit import avro_batch
+
+    avro_batch(["ami", "tumi"])                 # ['আমি', 'তুমি']
+    avro_batch(texts, threads=4, verbatim=True)
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    t.transliterate_batch(&["ami", "tumi"]);   // vec!["আমি", "তুমি"]
+    ```
+  </TabItem>
+</Tabs>
+
+Rust transliterates about 13 MB/s of romanized text on one thread, about 99 MB/s with `transliterate_batch` on 12 threads.
+
+## Limits
+
+- Avro only. Other schemes (Khipro, probhat, ITRANS) are not exposed.
+- English words inside Banglish are transliterated too (`use` gives উসে). Use `{use}` with `verbatim=True`, or type them the Avro way.
+- `য়` `ড়` `ঢ়` come out as single code points (U+09DF, U+09DC, U+09DD), the form [`normalize`](../normalize/) also produces. This is **not NFC**; apply NFC yourself if you need it. `ry` gives র + ZWJ + ্য, and `,,` gives hasanta + ZWNJ, as in Avro.
+- `rrr` differs from the reference grammar (documented upstream difference).
+- ASCII punctuation is Avro punctuation even next to Bengali text: `লিংক:` gives `লিংকঃ`, `আছি.` gives `আছি।`, `$` gives ৳, `^` gives ঁ. Type <code>:&#96;</code> / <code>.&#96;</code> for a literal colon / full stop, or use `verbatim`.
+
+## How okkhor was evaluated
+
+The reference is the Avro Phonetic rule grammar published by OmicronLab's Avro Keyboard. okkhor matched it on **295/295** hand-picked inputs (every rule class) and on 199,627 of 200,000 random ASCII strings. The 373 differences were `:` before a digit (fixed in our layer by the `number` segment) and `rrr` (documented). okkhor panics on non-ASCII input; our layer only ever hands it pure ASCII runs, and a property test keeps that true. Decision: depend on okkhor `0.10` and wrap it, no rewrite. Details: [`docs/translit.md`](https://github.com/Iamsdt/banglakit/blob/main/docs/translit.md) and [License](../../project/license/).

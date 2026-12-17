@@ -1,0 +1,86 @@
+---
+title: Batch and threading
+description: Batch APIs release the GIL and parallelize with rayon. How the threads option works.
+sidebar:
+  order: 2
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+Every module has a batch API that takes a list of texts and returns a list of results in the same order. Batch functions are what you want for datasets: they avoid per-call overhead and use all cores.
+
+| module | Python | Rust (method on the reusable object) |
+|---|---|---|
+| normalize | `clean_batch`, `Normalizer.clean_batch` | `Normalizer::clean_batch` |
+| pii | `scan_batch`, `redact_batch`, `Scanner.scan_batch`, `Scanner.redact_batch` | `Scanner::scan_batch`, `redact_batch` |
+| numwords | `verbalize_batch`, `Verbalizer.verbalize_batch` | `Verbalizer::verbalize_batch` |
+| tokenize | `sentences_batch`, `words_batch`, `tokens_batch` (+ `Tokenizer` methods) | `Tokenizer::sentences_batch`, `words_batch` |
+| translit | `avro_batch`, `Transliterator.transliterate_batch` | `Transliterator::transliterate_batch` |
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.normalize import clean_batch
+
+    lines = open("bn.txt", encoding="utf-8").read().splitlines()
+    out = clean_batch(lines)                       # all cores
+    out = clean_batch(lines, profile="mt", threads=4)
+    ```
+
+    ### The GIL
+
+    The GIL is released while a batch runs, so other Python threads keep working. Single-text calls are short and run without parallelism.
+
+    ### `threads=`
+
+    | value | behavior |
+    |---|---|
+    | `None` (default) | batches of 64 or more texts run on rayon's global pool (all cores); smaller batches run sequentially |
+    | `1` | sequential |
+    | `2` … `4 x CPUs` | a dedicated pool of that size, created once and cached; used for batches of 64 or more |
+    | anything else | `ValueError: threads must be between 1 and N (4 x available CPUs), got ...`; a non-int raises `TypeError` (`bool` is rejected) |
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::normalize::{Config, Normalizer, Profile};
+
+    let n = Normalizer::new(Locale::BnBd, Config::from_profile(Profile::Standard));
+    let out: Vec<String> = n.clean_batch(&lines);   // &[S] where S: AsRef<str> + Sync
+    ```
+
+    ### Threads
+
+    Batch methods use rayon's **global** thread pool when the batch has 64 or more items; smaller batches run on the calling thread. Output order and content equal mapping the single-text function over the input. To control the thread count, configure rayon in your program, or run the batch inside your own pool:
+
+    ```rust
+    let pool = rayon::ThreadPoolBuilder::new().num_threads(4).build().unwrap();
+    let out = pool.install(|| n.clean_batch(&lines));
+    ```
+
+    (This needs `rayon` as a dependency of your crate.)
+
+    ### Thread safety
+
+    `Normalizer`, `Scanner`, `Verbalizer`, `Tokenizer` and `Transliterator` are `Send + Sync`: build once, share by reference across threads.
+  </TabItem>
+</Tabs>
+
+## Why rayon
+
+The core is pure functions on `&str`, with no global mutable state, so parallelizing is a data-parallel map. rayon gives work-stealing over the batch with no locking. The 64-item threshold avoids the overhead of waking threads for tiny batches.
+
+## Numbers
+
+From the [benchmarks](../../project/benchmarks/) (normalize `standard`, 100 MB of CC-100 Bengali, 12 logical cores):
+
+| API | single (MB/s) | batch (MB/s) |
+|---|---|---|
+| Python | 94 | 308 |
+| Rust | 116 | 601 |
+
+The Python numbers include the cost of crossing the Python/Rust boundary (converting lists of Python strings to and from Rust strings).
+
+## Thread-safe objects
+
+All reusable objects in Python are thread-safe too. Share one `Normalizer` or `Scanner` between your own worker threads instead of building one per call.

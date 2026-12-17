@@ -1,0 +1,73 @@
+---
+// Overrides Starlight's ThemeSelect: adds a "Python | Rust" switcher next to the theme picker.
+// The same component is rendered in the header and in the mobile menu.
+import Default from '@astrojs/starlight/components/ThemeSelect.astro';
+---
+
+<lang-switch class="lang-switch" role="group" aria-label="Code language">
+  <button type="button" data-lang="python" aria-pressed="true">Python</button>
+  <button type="button" data-lang="rust" aria-pressed="false">Rust</button>
+</lang-switch>
+<Default {...Astro.props}><slot /></Default>
+
+<script>
+  // Starlight's <Tabs syncKey="lang"> keeps its state in localStorage under this key; the value is the
+  // tab label ("Python" or "Rust"). Clicking the matching tab of any synced tab set makes Starlight update
+  // every other set on the page and persist the choice. Pages without tabs only need the stored value.
+  const STORAGE_KEY = 'starlight-synced-tabs__lang';
+  type Lang = 'python' | 'rust';
+  const LABEL: Record<Lang, string> = { python: 'Python', rust: 'Rust' };
+
+  function current(): Lang {
+    try {
+      return localStorage.getItem(STORAGE_KEY) === 'Rust' ? 'rust' : 'python';
+    } catch {
+      return 'python';
+    }
+  }
+
+  function reflect(lang: Lang) {
+    document.documentElement.dataset.lang = lang;
+    document.querySelectorAll<HTMLButtonElement>('lang-switch button').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+    });
+  }
+
+  function choose(lang: Lang) {
+    try {
+      localStorage.setItem(STORAGE_KEY, LABEL[lang]);
+    } catch {
+      /* storage unavailable: still switch the tabs on this page */
+    }
+    reflect(lang);
+    // Drive the first matching synced tab: Starlight then updates all other synced tab sets.
+    const tab = [...document.querySelectorAll<HTMLAnchorElement>('starlight-tabs[data-sync-key="lang"] [role="tab"]')].find(
+      (t) => t.textContent?.trim() === LABEL[lang]
+    );
+    if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
+    window.dispatchEvent(new CustomEvent('banglakit:lang', { detail: lang }));
+  }
+
+  class LangSwitch extends HTMLElement {
+    connectedCallback() {
+      reflect(current());
+      this.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
+        b.addEventListener('click', () => {
+          choose(b.dataset.lang as Lang);
+          b.focus(); // switching a tab moves focus into the page; keep it on the switcher
+        })
+      );
+    }
+  }
+  if (!customElements.get('lang-switch')) customElements.define('lang-switch', LangSwitch);
+
+  // A reader clicked a Python/Rust tab inside a page: keep the header switcher in step.
+  document.addEventListener('click', (e) => {
+    const tab = (e.target as HTMLElement | null)?.closest?.('starlight-tabs[data-sync-key="lang"] [role="tab"]');
+    if (tab) setTimeout(() => reflect(current()), 0);
+  });
+  // Another browser tab changed the choice.
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY) reflect(current());
+  });
+</script>

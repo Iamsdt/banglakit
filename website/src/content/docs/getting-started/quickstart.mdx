@@ -1,0 +1,165 @@
+---
+title: Quickstart
+description: One small example per module, in Python and Rust.
+sidebar:
+  order: 2
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Each example below was run against the real library; the output is shown in the comments.
+
+## Normalize
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.normalize import clean
+
+    clean("আমি  ভাত খাই ।")                    # 'আমি ভাত খাই।'
+    clean("দেখুন https://a.com ১২৩", profile="mt", urls="token:<URL>", digits="ascii")
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::normalize::{clean, Config, Normalizer, Profile};
+
+    let out = clean("আমি  ভাত খাই ।", Locale::BnBd);   // "আমি ভাত খাই।"
+
+    let mut config = Config::from_profile(Profile::Mt);
+    config.set_option("urls", "token:<URL>")?;
+    config.set_option("digits", "ascii")?;
+    let n = Normalizer::new(Locale::BnBd, config);
+    let out = n.clean("দেখুন https://a.com ১২৩");
+    ```
+  </TabItem>
+</Tabs>
+
+## Detect and redact PII
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.pii import redact, scan
+
+    text = "নাম: রহিম, মোবাইল: ০১৭১২-৩৪৫৬৭৮, ইমেইল rahim@example.com"
+    for d in scan(text):
+        print(d.kind, d.confidence, text[d.start:d.end])
+    # bd_phone medium ০১৭১২-৩৪৫৬৭৮
+    # email medium rahim@example.com
+
+    redact(text)
+    # 'নাম: রহিম, মোবাইল: <BD_PHONE>, ইমেইল <EMAIL>'
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::pii::{Config, Redaction, Scanner};
+
+    let text = "নাম: রহিম, মোবাইল: ০১৭১২-৩৪৫৬৭৮, ইমেইল rahim@example.com";
+    let s = Scanner::new(Locale::BnBd, Config::default());
+    for d in s.scan(text) {
+        println!("{} {} {}", d.kind, d.confidence, &text[d.start..d.end]);
+    }
+    // bd_phone medium ০১৭১২-৩৪৫৬৭৮
+    // email medium rahim@example.com
+
+    s.redact(text, &Redaction::Label);
+    // "নাম: রহিম, মোবাইল: <BD_PHONE>, ইমেইল <EMAIL>"
+    ```
+  </TabItem>
+</Tabs>
+
+## Numbers to words (TTS)
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.numwords import to_words, verbalize
+
+    to_words(12345678)
+    # 'এক কোটি তেইশ লাখ পঁয়তাল্লিশ হাজার ছয়শো আটাত্তর'
+    verbalize("২১শে ফেব্রুয়ারি সকাল ১০:৩০, টিকিট ৳১২.৫০, ১৯৭১ সালে")
+    # 'একুশে ফেব্রুয়ারি সকাল দশটা ত্রিশ মিনিট, টিকিট বারো টাকা পঞ্চাশ পয়সা, উনিশশো একাত্তর সালে'
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::numwords::{to_words, verbalize, Options};
+
+    to_words(12_345_678, Locale::BnBd, &Options::default());
+    // "এক কোটি তেইশ লাখ পঁয়তাল্লিশ হাজার ছয়শো আটাত্তর"
+    verbalize("২১শে ফেব্রুয়ারি সকাল ১০:৩০, টিকিট ৳১২.৫০, ১৯৭১ সালে", Locale::BnBd);
+    // "একুশে ফেব্রুয়ারি সকাল দশটা ত্রিশ মিনিট, টিকিট বারো টাকা পঞ্চাশ পয়সা, উনিশশো একাত্তর সালে"
+    ```
+  </TabItem>
+</Tabs>
+
+## Tokenize
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.tokenize import sentences, tokens, words
+
+    sentences("ডা. মো. রহিম এলেন। তিনি বললেন, “আমি ভালো আছি।” আপনি?")
+    # ['ডা. মো. রহিম এলেন।', 'তিনি বললেন, “আমি ভালো আছি।”', 'আপনি?']
+    words("দাম ১,২৫,০০০.৫০ টাকা, দেখুন https://a.com।")
+    # ['দাম', '১,২৫,০০০.৫০', 'টাকা', ',', 'দেখুন', 'https://a.com', '।']
+    [(t.text, t.kind, t.start, t.end) for t in tokens("ভালো 👍🏽")]
+    # [('ভালো', 'word', 0, 4), ('👍🏽', 'emoji', 5, 7)]
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::tokenize::{Config, Tokenizer};
+
+    let t = Tokenizer::new(Locale::BnBd, Config::default());
+    for s in t.sentences("ডা. মো. রহিম এলেন। তিনি বললেন, “আমি ভালো আছি।” আপনি?") {
+        println!("{}", s.text);
+    }
+    // ডা. মো. রহিম এলেন।
+    // তিনি বললেন, “আমি ভালো আছি।”
+    // আপনি?
+    for k in t.words("ভালো 👍🏽") {
+        println!("{} {} {}..{}", k.text, k.kind, k.start, k.end); // byte offsets
+    }
+    // ভালো word 0..12
+    // 👍🏽 emoji 13..21
+    ```
+  </TabItem>
+</Tabs>
+
+## Transliterate (Avro phonetic)
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.translit import avro
+
+    avro("ami bangla likhi.")                          # 'আমি বাংলা লিখি।'
+    avro("ami banglakit use kori https://x.com")       # URL kept: 'আমি বাংলাকিত উসে করি https://x.com'
+    avro("ami {banglakit} use kori", verbatim=True)    # 'আমি banglakit উসে করি'
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::translit::{avro_to_bengali, Config, Transliterator};
+
+    avro_to_bengali("ami bangla likhi.", Locale::BnBd);   // "আমি বাংলা লিখি।"
+
+    let mut config = Config::default();
+    config.verbatim = true;
+    let t = Transliterator::new(Locale::BnBd, config);
+    t.transliterate("ami {banglakit} use kori https://x.com");
+    // "আমি banglakit উসে করি https://x.com"
+    ```
+  </TabItem>
+</Tabs>
+
+Next: the [guides](../../guides/normalize/) cover every option of every module.

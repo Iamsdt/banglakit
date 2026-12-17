@@ -1,0 +1,65 @@
+---
+title: Locales
+description: bn-BD and bn-IN, and how to pass them.
+sidebar:
+  order: 3
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+banglakit supports two locales, both first-class:
+
+| tag | meaning | default |
+|---|---|---|
+| `bn-BD` | Bengali as written in Bangladesh | yes |
+| `bn-IN` | Bengali as written in India (West Bengal, Tripura, Assam) | no |
+
+Every public function takes a locale, even where it does not branch on it yet, so adding locale-specific behavior later never changes an API.
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    The locale is the keyword argument `locale=`. Tags are case-insensitive and `_` works as well as `-`: `"bn-IN"`, `"BN-in"` and `"bn_in"` are the same. An unknown tag raises `ValueError`.
+
+    ```python
+    from banglakit.numwords import to_words
+
+    to_words(150000)                      # 'এক লাখ পঞ্চাশ হাজার'   (bn-BD default)
+    to_words(150000, locale="bn-IN")      # 'এক লক্ষ পঞ্চাশ হাজার'
+    to_words(150000, locale="bn_in")      # same as above
+
+    to_words(1, locale="en-US")
+    # ValueError: unknown locale: "en-US" (expected "bn-BD" or "bn-IN")
+    ```
+
+    Reusable objects (`Normalizer`, `Scanner`, `Verbalizer`, `Tokenizer`, `Transliterator`) take `locale=` once in the constructor and expose it as `.locale`.
+  </TabItem>
+  <TabItem label="Rust">
+    The locale is the enum `banglakit::core::Locale` (re-exported by every module as `Locale`). It is `#[non_exhaustive]`, `Copy`, and its `Default` is `Locale::BnBd`. It implements `FromStr` (case-insensitive, `_` allowed) and `Display` (the canonical tag).
+
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::numwords::{to_words, Options};
+
+    let o = Options::default();
+    assert_eq!(to_words(150_000, Locale::BnBd, &o), "এক লাখ পঞ্চাশ হাজার");
+    assert_eq!(to_words(150_000, Locale::BnIn, &o), "এক লক্ষ পঞ্চাশ হাজার");
+
+    let l: Locale = "bn_in".parse().unwrap();
+    assert_eq!(l, Locale::BnIn);
+    assert_eq!(l.to_string(), "bn-IN");
+    assert!("en-US".parse::<Locale>().is_err()); // Error::UnknownLocale
+    ```
+  </TabItem>
+</Tabs>
+
+## Where the locale changes the output today
+
+| module | does the locale matter? |
+|---|---|
+| `normalize` | No. Both spellings (bn-BD `সরকারি`, bn-IN `সরকারী`) are valid text; no rule rewrites spelling. |
+| `pii` | Yes. It picks the default detectors: BD identifiers for `bn-BD`, Indian identifiers for `bn-IN`. |
+| `numwords` | Yes. Lakh word, the word for 20, 14 and 52, the rupee word, clock-hour forms. |
+| `tokenize` | No today; accepted so locale rules can be added later. |
+| `translit` | No; Avro is the same in both. The locale is accepted and reported. |
+
+See [Locales and conventions](../../concepts/locales/) for the full differences.

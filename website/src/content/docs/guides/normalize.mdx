@@ -1,0 +1,400 @@
+---
+title: Normalize
+description: Bengali-aware Unicode cleanup and an LLM/MT normalizer with named, switchable rules.
+sidebar:
+  order: 1
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+`normalize` (v0.1) cleans Bengali text in two layers, in one pipeline of **eleven named rules**:
+
+1. **Unicode cleanup**, Bengali-aware rather than blind stripping: NFC, nukta letters, khanda-ta, zero-width characters (keeping the meaningful ZWJ/ZWNJ), invalid or duplicated vowel signs and hasanta.
+2. **LLM / machine-translation cleanup**: punctuation, whitespace, digits, and what to do with URLs, e-mail addresses and emoji.
+
+Everything is written from the Unicode Standard and Bengali orthography, in our own words. See [Parity and differences](../../project/differences/) for how this compares with other normalizers.
+
+## Quick start
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.normalize import Normalizer, clean
+
+    clean("আমি  ভাত খাই ।")                         # 'আমি ভাত খাই।'  (standard profile)
+    clean("আমি  ভাত খাই ।", profile="minimal")       # 'আমি  ভাত খাই ।' (Unicode cleanup only)
+    clean("দেখুন https://a.com ১২৩", profile="mt",
+          urls="token:<URL>", digits="ascii")        # 'দেখুন <URL> 123'
+
+    n = Normalizer(locale="bn-IN", urls="token:<URL>")   # build once, reuse
+    n.clean("দেখুন https://a.com")                   # 'দেখুন <URL>'
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::normalize::{clean, Config, DigitStyle, Normalizer, Profile};
+
+    // One-off, standard profile:
+    let out = clean("আমি  ভাত খাই ।", Locale::BnBd);          // "আমি ভাত খাই।"
+
+    // Build once, reuse (Normalizer is Send + Sync):
+    let mut config = Config::from_profile(Profile::Mt);
+    config.digits = DigitStyle::Ascii;
+    config.set_option("urls", "token:<URL>")?;               // same names as the Python API
+    config.disable("zero_width")?;
+    let n = Normalizer::new(Locale::BnIn, config);
+    let out = n.clean("দেখুন https://a.com ১২৩");            // Cow<str>: borrowed if unchanged
+    ```
+  </TabItem>
+</Tabs>
+
+## Profiles
+
+A profile is a starting set of option values. Individual options always override it.
+
+| profile | what it does |
+|---|---|
+| `minimal` | Unicode cleanup only (NFC, khanda-ta, zero-width characters, sign order, nukta). Punctuation and whitespace are left as they are. |
+| `standard` (default) | `minimal` plus Bengali punctuation fixes and whitespace collapsing. |
+| `mt` | For LLM / machine-translation data: NFKC instead of NFC, ASCII punctuation, whitespace collapsing. |
+
+| option | minimal | standard | mt |
+|---|---|---|---|
+| `form` | `nfc` | `nfc` | `nfkc` |
+| `nukta` | `composed` | `composed` | `composed` |
+| `digits` | `keep` | `keep` | `keep` |
+| `emails` / `urls` / `emoji` | `keep` | `keep` | `keep` |
+| `punctuation` | `keep` | `standard` | `ascii` |
+| `collapse_whitespace` | `false` | `true` | `true` |
+
+`khanda_ta`, `zero_width` and `sign_order` run in every profile. Digits, e-mails, URLs and emoji are kept in every profile; change them with the options below.
+
+## Options
+
+| option (Python kwarg and `Config` field) | values | default (standard) | rule |
+|---|---|---|---|
+| `form` | `"nfc"`, `"nfkc"` | `"nfc"` | `form` |
+| `nukta` | `"composed"`, `"decomposed"` | `"composed"` | `nukta` |
+| `digits` | `"keep"`, `"ascii"`, `"bengali"` | `"keep"` | `digits` |
+| `emails` | replace mode | `"keep"` | `email` |
+| `urls` | replace mode | `"keep"` | `url` |
+| `emoji` | replace mode | `"keep"` | `emoji` |
+| `punctuation` | `"keep"`, `"standard"`, `"ascii"` | `"standard"` | `punctuation` |
+| `collapse_whitespace` | `True` / `False` | `True` | `whitespace` |
+| `disable` | list of rule ids | `[]` | any rule |
+
+Plus `locale` (`"bn-BD"` or `"bn-IN"`) and `profile`. An option set to `keep` (or `collapse_whitespace=False`) means the rule is not built at all, so it costs nothing.
+
+In Rust, set the public fields of `Config` (`config.digits = DigitStyle::Ascii`) or use `config.set_option(name, value)` with the Python names and string values, and `config.disable("rule_id")`. An unknown name, value or rule gives `Error::UnknownOption` / `Error::UnknownRule` (Python: `ValueError`).
+
+### Replace modes
+
+`emails`, `urls` and `emoji` take a **replace mode**:
+
+| mode | effect |
+|---|---|
+| `"keep"` | leave matches in place (the rule is not built) |
+| `"remove"` | delete each match; one space is left in its place so two words are never glued, and `whitespace` collapses extra spaces later |
+| `"token:<TEXT>"` | replace each match with the text after `token:` (for example `"token:<URL>"`) |
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    clean("mail me@example.com now", emails="token:<EMAIL>")   # 'mail <EMAIL> now'
+    clean("mail me@example.com now", emails="remove")          # 'mail now'
+    clean("দেখুন https://example.com/x?a=1 এখানে", urls="token:<URL>")  # 'দেখুন <URL> এখানে'
+    clean("ভালো 👍🏽 🇧🇩", emoji="token:<EMOJI>")                # 'ভালো <EMOJI> <EMOJI>'
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::normalize::Replace;
+
+    config.emails = Replace::Token("<EMAIL>".to_owned());
+    config.urls = Replace::Remove;
+    config.set_option("emoji", "token:<EMOJI>")?;
+    let r: Replace = "token:<URL>".parse()?;      // FromStr, case-insensitive prefix
+    assert_eq!(r.to_string(), "token:<URL>");
+    ```
+  </TabItem>
+</Tabs>
+
+## The pipeline
+
+The rules run in this fixed order (digits runs after the web rules so it can skip URLs and e-mail addresses):
+
+`form → khanda_ta → zero_width → sign_order → nukta → email → url → emoji → digits → punctuation → whitespace`
+
+Every rule is idempotent and never panics. Text that needs no change is returned as it came (borrowed in Rust).
+
+### 1. `form`: Unicode normalization form
+
+Applies NFC (default) or NFKC. For Bengali this composes two-part vowel signs (`ে` + `া` becomes `ো`, `ে` + `ৗ` becomes `ৌ`), puts nukta before hasanta, and decomposes the three nukta letters (the `nukta` rule composes them back afterwards). NFKC additionally folds full-width Latin and digits (`Ａ１` becomes `A1`), no-break and thin spaces, ligatures, superscripts and `…`. NFC is lossless; NFKC is lossy and is on only in the `mt` profile.
+
+| before | after |
+|---|---|
+| `ক` + `ে` + `া` | `কো` |
+| `Ａ１` (full-width, NFKC) | `A1` |
+
+Never touches Bengali digits, dari, ZWJ/ZWNJ or spelling.
+
+### 2. `khanda_ta`: old khanda-ta encoding
+
+Before Unicode 4.1 the standard recommended `ত` + hasanta + ZWJ for khanda-ta; today `ৎ` (U+09CE) exists. Both look the same but compare as different strings, so words like উৎসব and হঠাৎ split into two spellings. This rule replaces the old sequence with `ৎ`, also when extra invisible characters or repeated joiners sit inside it.
+
+| before | after |
+|---|---|
+| `উত্‍সব` (`ত` U+09CD U+200D) | `উৎসব` |
+| `ত্ত` (conjunct), `ত্‌ত` (ZWNJ), `ত্` (no joiner) | unchanged |
+
+Runs before `zero_width` on purpose: at a word end the ZWJ has no letter after it and would be deleted, losing the khanda-ta.
+
+### 3. `zero_width`: invisible characters and joiners
+
+Always deletes U+200B (zero width space), U+FEFF (BOM), U+2060 (word joiner) and U+00AD (soft hyphen). ZWJ (U+200D) and ZWNJ (U+200C) are **kept only when they do a job**:
+
+- between Bengali letters/signs (র‍্যাব = `র` + ZWJ + hasanta + `য`, and ক্‌ষ with a visible hasanta);
+- inside an emoji ZWJ sequence (family, `❤️‍🔥`, `👩🏽‍💻`);
+- after a letter of another script (Persian `می‌خواهم`, Malayalam chillu, Devanagari half forms, Latin ligature control): foreign text is never changed.
+
+Stray joiners at the start or end of the text, after whitespace, punctuation, digits or symbols are deleted.
+
+| before | after |
+|---|---|
+| `বাং` + ZWSP + `লা` | `বাংলা` |
+| `র‍্যাব` (with ZWJ) | unchanged |
+| `ক্‌ষ` (with ZWNJ) | unchanged |
+| space + ZWJ + `ক` | space + `ক` |
+
+If the input was already NFC, the output is put back into NFC after deleting invisibles, so a second `clean` changes nothing. Left alone on purpose: `র` + ZWNJ + hasanta + `য` (common in text converted from Bijoy), and ZWSP between two Bengali words with no space (it is deleted; inserting a space would be a guess).
+
+### 4. `sign_order`: mark order and duplicated signs
+
+Works per Bengali cluster (a consonant or independent vowel and the marks after it):
+
+1. nukta moves directly after its consonant;
+2. candrabindu, anusvara and visarga move after the vowel sign;
+3. the same sign repeated back to back collapses to one (vowel signs, hasanta, nukta, `ঁ ং ঃ`);
+4. `ে` + `া` / `ৗ` are composed to `ো` / `ৌ` so the result is stable;
+5. invalid sequences listed in Unicode Table 12-11 are fixed: `ঋ` + `ৃ` becomes `ৠ`, `ঌ` + `ৢ` becomes `ৡ`, `অ` + `া` becomes `আ`.
+
+| before | after |
+|---|---|
+| `চ` `ঁ` `া` `দ` | `চাঁদ` |
+| `কাা` (doubled kar) | `কা` |
+| `ক্্` (doubled hasanta) | `ক্` |
+| `কিা` (two different vowel signs) | unchanged (ambiguous) |
+
+### 5. `nukta`: nukta letter style
+
+`composed` (default) turns `ড` + nukta, `ঢ` + nukta, `য` + nukta into the single code points `ড়` U+09DC, `ঢ়` U+09DD, `য়` U+09DF, as keyboards (Avro, Bijoy, phone keyboards) type them. `decomposed` is the reverse, which is what strict NFC gives.
+
+<Aside type="note">
+  With `nukta="composed"` the output is not strict NFC (those three letters are Unicode composition exclusions). If you need strict NFC, pass `nukta="decomposed"`.
+</Aside>
+
+Other consonants with nukta (no precomposed Bengali letter) and other scripts' nukta are untouched.
+
+### 6. `email`: e-mail addresses
+
+Finds ASCII `local@domain.tld` addresses (loose on purpose; Bengali digits count as digits so a second pass finds the same match) and keeps, removes or replaces them. Trailing `.`, `।`, `,`, `)` and quotes are not part of the match. `@handles` without a domain are not touched. Internationalized addresses with Bengali letters are not matched.
+
+### 7. `url`: web addresses
+
+Matches `http://`, `https://` and `www.`-prefixed hosts. The match stops at whitespace, Bengali letters and signs, `।`, `॥`, `<`, `>`, quotes and guillemets, and does not end in `.`, `,`, `!`, `?`, `:`, `;`, `)`, `]` or `'`. Bare domains (`example.com`) are not matched (too many false positives with abbreviations and file names).
+
+| before (urls=`token:<URL>`) | after |
+|---|---|
+| `https://a.com।` | `<URL>।` |
+| `(https://a.com)` | `(<URL>)` |
+| `www.example.com` | `<URL>` |
+
+### 8. `emoji`: emoji
+
+Walks extended grapheme clusters, so a skin-tone emoji, a ZWJ family or a flag is **one** emoji and gets one token. Text symbols that merely look like emoji (`©`, `®`, `™`, `‼`, `▶`) are left alone, as are digits, `#` and `*`. Keycaps (`1️⃣`) count as emoji.
+
+### 9. `digits`: Bengali and ASCII digits
+
+`ascii` turns `০`–`৯` into `0`–`9` everywhere (also inside URLs). `bengali` turns ASCII digits into Bengali digits, but **skips protected tokens**: any whitespace-separated token that contains `://`, `www.`, `@` or an ASCII letter (so `COVID-19`, `H2O`, `5G`, `v1.2` and URLs survive; a stand-alone `15` is converted). It never touches `৳`, `৴`–`৹` or digits of other scripts.
+
+| call | before | after |
+|---|---|---|
+| `digits="ascii"` | `২০২৬` | `2026` |
+| `digits="bengali"` | `2026 COVID-19` | `২০২৬ COVID-19` |
+
+### 10. `punctuation`: dari and punctuation style
+
+`standard`:
+
+- removes the space before dari `।` and double dari `॥`;
+- adds one space after a dari when a letter follows directly;
+- converts an ASCII `|` to `।` when it follows Bengali text and is followed by a space or the end;
+- turns two dari in a row into `॥`.
+
+`ascii` (the `mt` profile) does all that plus curly quotes to `"` / `'`, em and en dash to `-`, and `…` to `...`. Dari is never converted to `.`, and `|` between Latin text or digits is left alone.
+
+| before | after |
+|---|---|
+| `কথা ।` | `কথা।` |
+| `কথা।এর` | `কথা। এর` |
+| `কথা\|` | `কথা।` |
+| `ক ।।` | `ক॥` |
+| `“ক” ‘খ’ — …` (ascii) | `"ক" 'খ' - ...` |
+
+### 11. `whitespace`: spaces and line breaks
+
+Only when `collapse_whitespace` is on: CRLF and CR become LF; Unicode spaces (NBSP, thin space, ideographic space, tab, …) become an ASCII space; runs of spaces collapse to one; three or more newlines become two; every line and the whole text is trimmed. Indentation and poetry layout are lost, so turn it off (`collapse_whitespace=False`) if you need them.
+
+## Switching rules off
+
+Any rule can be disabled by id. A disabled rule is skipped even if its option would build it.
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    clean("ক্‌ষ", disable=["zero_width"])
+    Normalizer(disable=["zero_width", "sign_order"])
+    # valid ids: form khanda_ta zero_width sign_order nukta email url emoji digits punctuation whitespace
+    clean("x", disable=["nope"])   # ValueError: unknown rule: "nope"
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::normalize::RuleId;
+
+    config.disable("zero_width")?;            // by name
+    config.disabled.push(RuleId::SignOrder);  // or the enum
+    // RuleId::ALL lists the built-in rules in pipeline order.
+    ```
+  </TabItem>
+</Tabs>
+
+## Explain: see what changed
+
+`explain(text)` runs the pipeline and returns only the rules that actually changed the text, with the text before and after each one. The last `after` equals `clean(text)`. `rules()` lists the rules this normalizer runs, with a one-line description.
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    n = Normalizer(locale="bn-IN", urls="token:<URL>")
+    for step in n.explain("বাংলা​  ভাষা https://a.com ।"):
+        print(step.rule, repr(step.before), "->", repr(step.after))
+    # zero_width 'বাংলা​  ভাষা https://a.com ।' -> 'বাংলা  ভাষা https://a.com ।'
+    # url 'বাংলা  ভাষা https://a.com ।' -> 'বাংলা  ভাষা <URL> ।'
+    # punctuation 'বাংলা  ভাষা <URL> ।' -> 'বাংলা  ভাষা <URL>।'
+    # whitespace 'বাংলা  ভাষা <URL>।' -> 'বাংলা ভাষা <URL>।'
+
+    for rule_id, description in n.rules():
+        print(rule_id, "-", description)
+    # form - Applies Unicode normalization (NFC, or NFKC when configured) ...
+    ```
+
+    `Change` has `.rule`, `.before` and `.after`.
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    let n = Normalizer::new(Locale::BnIn, config);
+    for step in n.explain("বাংলা\u{200B}  ভাষা https://a.com ।") {
+        println!("{} {:?} -> {:?}", step.rule, step.before, step.after);
+    }
+    // zero_width ... -> ...
+    // url ...
+    // punctuation ...
+    // whitespace ...
+
+    for (id, what) in n.rules() {
+        println!("{id}: {what}");
+    }
+    ```
+
+    `Change` is `#[non_exhaustive]` with public `rule: RuleId`, `before: String`, `after: String`.
+  </TabItem>
+</Tabs>
+
+## Batch
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.normalize import clean_batch
+
+    clean_batch(["আমি  ভাত", "তুমি ​আসো"])          # ['আমি ভাত', 'তুমি আসো']
+    clean_batch(texts, profile="mt", threads=4)          # dedicated pool of 4 threads
+    Normalizer().clean_batch(texts)                      # same, reusing a Normalizer
+    ```
+
+    The GIL is released while the batch runs. See [Batch and threading](../../concepts/batch-and-threading/).
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    let out: Vec<String> = n.clean_batch(&["আমি  ভাত", "তুমি  আসো"]);
+    // Parallel (rayon) for batches of 64 or more; output order = input order.
+    ```
+
+    `clean_batch` accepts any `&[S]` where `S: AsRef<str> + Sync`.
+  </TabItem>
+</Tabs>
+
+## Custom rules (Rust)
+
+The pipeline is built from `Rule` objects, so you can reorder, drop or add rules. Implement the `Rule` trait and pass a list to `Normalizer::with_rules`. The built-in rules live in `banglakit::normalize::{unicode, text, web}`.
+
+```rust
+use std::borrow::Cow;
+use banglakit::core::Locale;
+use banglakit::normalize::unicode::{
+    FormRule, KhandaTaRule, NuktaRule, SignOrderRule, ZeroWidthRule,
+};
+use banglakit::normalize::{Context, Form, Normalizer, NuktaStyle, Rule, RuleId};
+
+/// Turns "...." into "...".
+struct CollapseDots;
+
+impl Rule for CollapseDots {
+    fn id(&self) -> RuleId {
+        RuleId::Custom("collapse_dots")
+    }
+    fn description(&self) -> &'static str {
+        "Turns .... into ..."
+    }
+    // Return Cow::Borrowed exactly when nothing changed.
+    fn apply<'a>(&self, text: &'a str, _ctx: &Context) -> Cow<'a, str> {
+        if text.contains("....") {
+            Cow::Owned(text.replace("....", "..."))
+        } else {
+            Cow::Borrowed(text)
+        }
+    }
+}
+
+let n = Normalizer::with_rules(
+    Locale::BnBd,
+    vec![
+        Box::new(FormRule::new(Form::Nfc)) as Box<dyn Rule>,
+        Box::new(KhandaTaRule),
+        Box::new(ZeroWidthRule),
+        Box::new(SignOrderRule),
+        Box::new(NuktaRule::new(NuktaStyle::Composed)),
+        Box::new(CollapseDots),
+    ],
+);
+assert_eq!(n.clean("উত\u{09CD}\u{200D}সব...."), "উৎসব...");
+```
+
+Contract for a rule: `apply` returns `Cow::Borrowed` exactly when the text is unchanged (so `explain` can tell which rules acted), never panics, and is idempotent. Custom rule ids use `RuleId::Custom("name")`.
+
+<Aside type="note">
+  Python exposes the fixed built-in pipeline plus `disable=` and the options above; custom rules are Rust-only.
+</Aside>
+
+## Errors
+
+Invalid input to the options raises `ValueError` in Python (`Error::UnknownOption` / `UnknownRule` / `UnknownLocale` in Rust):
+
+```python
+clean("x", digits="roman")      # ValueError: invalid value for option digits: "roman"
+clean("x", locale="en-US")      # ValueError: unknown locale: "en-US" (expected "bn-BD" or "bn-IN")
+```
+
+Full rule reasoning, code-point tables and Unicode sources: [`docs/rules.md`](https://github.com/Iamsdt/banglakit/blob/main/docs/rules.md) in the repository.

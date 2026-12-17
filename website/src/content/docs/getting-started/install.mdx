@@ -1,0 +1,105 @@
+---
+title: Install
+description: Install banglakit for Python or Rust.
+sidebar:
+  order: 1
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="Not published yet">
+  banglakit is pre-alpha. It is not on PyPI or crates.io yet, so the commands below that say `pip install banglakit` or `cargo add banglakit` will work once the first release is out. Until then, build from the repository.
+</Aside>
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ### From PyPI (after the first release)
+
+    ```bash
+    pip install banglakit
+    ```
+
+    ### From source
+
+    You need a Rust toolchain (see `rust-toolchain.toml`, Rust 1.85 or newer) and [maturin](https://www.maturin.rs).
+
+    ```bash
+    git clone https://github.com/Iamsdt/banglakit
+    cd banglakit
+    uv venv .venv && uv pip install maturin pytest
+    .venv/bin/maturin develop --release   # builds the extension into .venv
+    ```
+
+    Or with plain pip:
+
+    ```bash
+    pip install maturin
+    maturin develop --release
+    ```
+
+    ### Check it works
+
+    ```python
+    import banglakit
+    from banglakit.normalize import clean
+
+    print(banglakit.__version__)           # 0.0.1
+    print(clean("আমি  ভাত খাই ।"))          # আমি ভাত খাই।
+    ```
+
+    The wheel is a single **abi3** wheel: it works on Python 3.9 and every later version. Submodules are `banglakit.normalize`, `banglakit.pii`, `banglakit.numwords`, `banglakit.tokenize` and `banglakit.translit`. Every public function ships with `.pyi` type stubs (and a `py.typed` marker).
+  </TabItem>
+  <TabItem label="Rust">
+    ### From crates.io (after the first release)
+
+    ```bash
+    cargo add banglakit
+    ```
+
+    ### From the repository
+
+    ```toml
+    [dependencies]
+    banglakit = { git = "https://github.com/Iamsdt/banglakit" }
+    # or, in a local checkout:
+    # banglakit = { path = "../banglakit/crates/banglakit" }
+    ```
+
+    ### Pick modules with cargo features
+
+    The `banglakit` umbrella crate re-exports one crate per module. All five are on by default; turn off what you do not need.
+
+    ```toml
+    [dependencies]
+    banglakit = { version = "0.0.1", default-features = false, features = ["normalize", "pii"] }
+    ```
+
+    | feature | module | re-exported as |
+    |---|---|---|
+    | `normalize` | Unicode cleanup + LLM/MT normalizer | `banglakit::normalize` |
+    | `pii` | PII detection | `banglakit::pii` |
+    | `numwords` | numbers to Bengali words | `banglakit::numwords` |
+    | `translit` | Avro phonetic transliteration | `banglakit::translit` |
+    | `tokenize` | sentence and word tokenizer | `banglakit::tokenize` |
+
+    `banglakit::core` (always available) holds `Locale` and `Error`. You can also depend on a single crate directly: `banglakit-normalize`, `banglakit-pii`, `banglakit-numwords`, `banglakit-translit`, `banglakit-tokenize`.
+
+    ### Check it works
+
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::normalize::clean;
+
+    fn main() {
+        println!("{}", clean("আমি  ভাত খাই ।", Locale::BnBd)); // আমি ভাত খাই।
+    }
+    ```
+
+    The minimum supported Rust version is 1.85 (edition 2024).
+  </TabItem>
+</Tabs>
+
+## Next
+
+- [Quickstart](../quickstart/): one example per module.
+- [Locales](../locales/): `bn-BD` and `bn-IN`.

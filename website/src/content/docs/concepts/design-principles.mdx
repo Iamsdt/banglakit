@@ -1,0 +1,45 @@
+---
+title: Design principles
+description: What banglakit promises about its API, rules and dependencies.
+sidebar:
+  order: 4
+---
+
+## Rust core, Python API
+
+The logic is in Rust: fast, no GIL, one implementation for both languages. The Python package is a thin layer (PyO3) that converts types, maps errors to Python exceptions and releases the GIL. There is no logic in the bindings, so Python and Rust give the same results.
+
+```
+core  <-  feature crates  <-  banglakit (umbrella)  <-  banglakit-py (PyO3)
+```
+
+## Modular
+
+One library, but you import only the part you need: `banglakit.normalize`, `banglakit.pii`, ... in Python, and cargo features (`normalize`, `pii`, `numwords`, `translit`, `tokenize`) in Rust. Each module is also its own crate.
+
+## Transparent and developer-friendly
+
+- **No black box.** Every rule is a named, documented unit: what it changes, why, with examples.
+- **Every rule can be switched on or off** or tuned through options, with sensible defaults.
+- **Expose what happened** (an `explain` mode) instead of silent magic.
+- **Modular internals.** In Rust, users can add, remove or reorder rules (`Normalizer::with_rules`, `Scanner::with_detectors`).
+
+## API rules
+
+- Every public function takes a locale: `"bn-BD"` (default) or `"bn-IN"`.
+- Pure functions `&str -> String` (or `Cow<str>`, borrowing when nothing changed). No global mutable state.
+- Batch APIs release the GIL and parallelize with rayon.
+- One **abi3** wheel for Python 3.9 and newer; `.pyi` stubs for every public function.
+- Options use the same names and string values in Python and Rust (`set_option(name, value)`).
+
+## Bengali-aware, not blind
+
+Cleanup respects the script: ZWJ and ZWNJ that carry meaning (`র‍্যাব`, `ক্‌ষ`) are kept, stray ones are removed; ambiguous inputs (two different vowel signs, a hasanta before a vowel sign) are left alone rather than guessed. Foreign text (Persian ZWNJ, Malayalam chillu, Devanagari half forms) is never changed.
+
+## Idempotent and safe
+
+Rules are idempotent (`clean(clean(x)) == clean(x)`) and never panic for any input; property tests check both. Text that needs no change is returned borrowed.
+
+## Clean-room and license hygiene
+
+The code is Apache-2.0. Rules are written from the Unicode Standard and Bengali orthography. No code, tables or test data were copied from csebuetnlp/normalizer (CC BY-NC-SA 4.0); it is used only as an external black box in comparison scripts. See [License](../../project/license/) and [Parity and differences](../../project/differences/).

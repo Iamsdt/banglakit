@@ -1,0 +1,78 @@
+---
+title: Contributing
+description: How to build, test and contribute to banglakit.
+sidebar:
+  order: 4
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Contributions are welcome: issues and pull requests at [github.com/Iamsdt/banglakit](https://github.com/Iamsdt/banglakit).
+
+## Repository layout
+
+```
+Cargo.toml                  virtual workspace (crates/*), shared deps and lints
+crates/
+  banglakit-core/           shared types: Locale (bn-BD default, bn-IN), Error
+  banglakit-normalize/      Unicode cleanup + LLM/MT normalizer
+  banglakit-pii/            PII detection (regex + checksum)
+  banglakit-numwords/       numbers/dates/time/currency -> Bengali words
+  banglakit-translit/       Avro phonetic (wraps okkhor)
+  banglakit-tokenize/       sentence + word tokenizer
+  banglakit/                umbrella crate; cargo features pick modules
+  banglakit-py/             PyO3 bindings only (cdylib `_banglakit`)
+python/banglakit/           Python package (maturin mixed layout), .pyi stubs, py.typed
+tests/python/               pytest suite for the Python API
+docs/                       rule catalogs (rules, pii, numwords, tokenize, translit, differences)
+bench/                      benchmark and parity scripts and results
+website/                    this documentation site (Astro + Starlight)
+pyproject.toml              maturin build, abi3 wheel
+```
+
+Dependency direction: `core` ← feature crates ← `banglakit` ← `banglakit-py`. There is no logic in `banglakit-py`: it converts types, maps errors to Python exceptions and releases the GIL.
+
+## Commands
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+
+uv venv .venv && uv pip install maturin pytest
+.venv/bin/maturin develop        # build the Python extension into .venv
+.venv/bin/pytest tests/python
+maturin build --release          # abi3 wheel
+```
+
+## Docs site
+
+```bash
+cd website
+npm install
+npm run dev        # http://localhost:4321/banglakit/
+npm run build      # static site in website/dist
+```
+
+Every code example on the site must match the real API: run Python examples against a built extension and Rust examples in a small cargo project with a path dependency on `crates/banglakit`.
+
+## Working rules
+
+- Plan first, then build with tests (a failing test first).
+- Every public function takes a locale (`"bn-BD"` default or `"bn-IN"`), even where it does not branch on it yet.
+- Pure functions `&str -> String` (or `Cow<str>`); no global mutable state.
+- Every rule is a named, documented unit that can be switched on or off; prefer exposing what happened (`explain`) over silent magic.
+- Ship `.pyi` stubs for every public Python function.
+- Clean-room: never copy code, tables or test data from csebuetnlp/normalizer (CC BY-NC-SA 4.0). Check licenses of any source before porting, and add the attribution its license requires to `THIRD_PARTY_NOTICES.md`.
+- Never publish to PyPI or crates.io from a pull request; maintainers do releases.
+
+## Where to start
+
+<Steps>
+
+1. Read the [design principles](../../concepts/design-principles/) and the rule catalog for the module you want to change (`docs/rules.md`, `docs/pii.md`, ...).
+2. Write a failing test, then the code.
+3. Run `cargo fmt`, `cargo clippy` and `cargo test --workspace`, then `maturin develop` and `pytest tests/python` if the Python API changed.
+4. Open a pull request with a short description of what changed and why.
+
+</Steps>

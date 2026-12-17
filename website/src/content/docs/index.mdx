@@ -1,0 +1,127 @@
+---
+title: banglakit
+description: Fast, transparent Bengali (Bangla) text toolkit. Rust core, Python API.
+template: splash
+hero:
+  tagline: Normalization, PII detection, numbers to words for TTS, Avro transliteration and sentence/word tokenization for Bengali. A Rust core with a Python API. Locales bn-BD and bn-IN, both first-class.
+  image:
+    html: |
+      <div class="bk-hero-card bn" lang="bn">
+        <span class="lbl">input</span>
+        <span class="before">আমি  ভাত খাই ।</span>
+        <hr />
+        <span class="lbl">clean()</span>
+        <span class="after">আমি ভাত খাই।</span>
+        <hr />
+        <span class="lbl">numwords.verbalize()</span>
+        <span class="after">টিকিট ৳১২.৫০ → বারো টাকা পঞ্চাশ পয়সা</span>
+      </div>
+  actions:
+    - text: Get started
+      link: getting-started/install/
+      icon: right-arrow
+    - text: Read the guides
+      link: guides/normalize/
+      variant: secondary
+    - text: GitHub
+      link: https://github.com/Iamsdt/banglakit
+      variant: minimal
+      icon: external
+---
+
+import { Card, CardGrid, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="Pre-alpha">
+  The API can still change and the package is not published yet: build it from source (see [Install](getting-started/install/)).
+</Aside>
+
+## One toolkit, five modules
+
+<CardGrid stagger>
+  <Card title="normalize" icon="seti:json">
+    Bengali-aware Unicode cleanup and an LLM/MT normalizer. Named rules, three profiles (`minimal`, `standard`, `mt`), and `explain()` to see which rule changed what. [Guide](guides/normalize/)
+  </Card>
+  <Card title="pii" icon="warning">
+    Detect and redact Bangladeshi and Indian identifiers: NID, birth registration, phones, Aadhaar (Verhoeff), PAN, passport, EPIC, e-mail, with confidence levels. [Guide](guides/pii/)
+  </Card>
+  <Card title="numwords" icon="document">
+    Numbers, currency, dates and times to Bengali words for text-to-speech, with lakh/crore and BD vs IN conventions. [Guide](guides/numwords/)
+  </Card>
+  <Card title="tokenize" icon="list-format">
+    Sentence (dari । aware, abbreviations) and word tokenizer with token kinds and offsets. [Guide](guides/tokenize/)
+  </Card>
+  <Card title="translit" icon="random">
+    Avro phonetic transliteration (Latin to Bengali), built on the okkhor crate, keeping URLs and e-mails intact. [Guide](guides/translit/)
+  </Card>
+  <Card title="Fast and transparent" icon="rocket">
+    Rust speed (about 94 MB/s from Python, 116 MB/s from Rust on `standard`), no black box: every rule is named, documented and switchable.
+  </Card>
+</CardGrid>
+
+## Install
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```bash
+    pip install banglakit        # not published yet; from source:
+    pip install maturin && maturin develop --release
+    ```
+    One abi3 wheel, Python 3.9 or newer.
+  </TabItem>
+  <TabItem label="Rust">
+    ```bash
+    cargo add banglakit          # not published yet; use a path or git dependency for now
+    cargo add banglakit --no-default-features --features normalize,pii
+    ```
+    Cargo features pick the modules: `normalize`, `pii`, `numwords`, `translit`, `tokenize` (all on by default).
+  </TabItem>
+</Tabs>
+
+## A quick example
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.normalize import Normalizer, clean
+
+    clean("আমি  ভাত খাই ।")                       # 'আমি ভাত খাই।'
+    clean(text, profile="mt", digits="ascii")      # options override the profile
+    n = Normalizer(locale="bn-IN", urls="token:<URL>")
+    for step in n.explain(text):                   # which rule changed what
+        print(step.rule, repr(step.before), "->", repr(step.after))
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::normalize::{Config, Locale, Normalizer, Profile};
+
+    let n = Normalizer::new(Locale::BnBd, Config::from_profile(Profile::Standard));
+    let cleaned = n.clean("আমি  ভাত খাই ।");      // "আমি ভাত খাই।"
+    let text = "বাংলা\u{200B}  ভাষা ।";
+    for step in n.explain(text) {                  // which rule changed what
+        println!("{} {:?} -> {:?}", step.rule, step.before, step.after);
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+The Python / Rust switch in the header applies to every code sample on this site and is remembered. You can also open any page in a language with `?lang=rust` or `?lang=python`.
+
+## Benchmarks
+
+Normalizing the first 100 MB of CC-100 Bengali on an AMD Ryzen 5 5600G (12 logical cores). MB = 10^6 bytes, file read excluded.
+
+| library | single (MB/s) | batch (MB/s) | vs csebuetnlp single |
+|---|---|---|---|
+| csebuetnlp normalizer | 2.4 | 12.6 | 1x / 5x |
+| bnunicodenormalizer 0.1.7 | 0.16 | 1.0 | 0.07x / 0.4x |
+| banglakit `standard` (Python API) | 94 | 308 | 40x / 129x |
+| banglakit `mt` (Python API) | 88 | 276 | 37x / 116x |
+| banglakit `standard` (Rust) | 116 | 601 | 49x / 252x |
+| banglakit `mt` (Rust) | 108 | 592 | 45x / 248x |
+
+Details, method and the 1 GiB run: [Benchmarks](project/benchmarks/).
+
+## License
+
+Apache-2.0, free for any use, with a patent grant. See [License](project/license/).

@@ -1,0 +1,65 @@
+---
+title: banglakit.translit
+description: Python API reference for banglakit.translit.
+sidebar:
+  order: 5
+---
+
+Module guide: [Transliterate (Avro)](../../../guides/translit/). Signatures from `python/banglakit/translit.pyi`.
+
+```python
+from banglakit.translit import Segment, Transliterator, avro, avro_batch
+```
+
+## Types
+
+| name | values |
+|---|---|
+| `Locale` | `"bn-BD"`, `"bn-IN"` |
+| `SegmentKind` | `"phonetic"`, `"number"`, `"non_ascii"`, `"url"`, `"email"`, `"verbatim"` |
+
+## Functions
+
+```python
+def avro(
+    text: str, *, locale: Locale = "bn-BD",
+    **options,   # keep_urls, keep_emails, keep_digits, verbatim
+) -> str: ...
+
+def avro_batch(
+    texts: Sequence[str], *, locale: Locale = "bn-BD",
+    threads: int | None = None, **options,
+) -> list[str]: ...
+```
+
+Options (`None` keeps the default): `keep_urls: bool` (default `True`), `keep_emails: bool` (`True`), `keep_digits: bool` (`False`), `verbatim: bool` (`False`).
+
+## `Transliterator`
+
+```python
+class Transliterator:
+    def __new__(
+        cls, *,
+        locale: Locale = "bn-BD",
+        keep_urls: bool = True,
+        keep_emails: bool = True,
+        keep_digits: bool = False,
+        verbatim: bool = False,
+    ) -> Transliterator: ...
+
+    def transliterate(self, text: str) -> str: ...
+    def transliterate_batch(self, texts: Sequence[str], threads: int | None = None) -> list[str]: ...
+    def explain(self, text: str) -> list[Segment]: ...
+    @property
+    def locale(self) -> Locale: ...
+```
+
+## `Segment`
+
+| attribute | meaning |
+|---|---|
+| `kind` | `SegmentKind` |
+| `text` | the span as written |
+| `output` | what it became |
+| `start`, `end` | code-point span in the input |
+| `byte_start`, `byte_end` | UTF-8 span |

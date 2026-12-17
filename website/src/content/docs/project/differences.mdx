@@ -1,0 +1,95 @@
+---
+title: Parity and differences
+description: How banglakit's normalizer compares with csebuetnlp/normalizer and bnunicodenormalizer on 202 test cases, and why each difference exists.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note" title="Black-box comparison only">
+  csebuetnlp/normalizer (CC BY-NC-SA 4.0) is used here **only as an external black box**: the same input goes into both libraries and we compare outputs and throughput. No code, regex tables, character maps or test data from it are in banglakit, it is not a dependency, and banglakit has its own API and option names. The comparison scripts live in `bench/` and `tests/parity/`.
+</Aside>
+
+## Method
+
+`tests/parity/cases.tsv` holds **202 test cases** across 13 categories (`clean`, `form`, `khanda_ta`, `zero_width`, `sign_order`, `nukta`, `digits`, `email`, `url`, `emoji`, `punctuation`, `whitespace`, `mixed`). Each is run through csebuetnlp `normalize` (defaults, the reference), `bnunicodenormalizer` (word-level: split on whitespace, normalize each word, rejoin with one space) and banglakit (`standard` and `mt` profiles). `bench/compare.py` generates the table; `tests/parity/test_parity.py` fails if a case where banglakit `mt` differs from the reference is **not documented** in [`docs/differences.md`](https://github.com/Iamsdt/banglakit/blob/main/docs/differences.md) with a category and a reason.
+
+## Agreement with csebuetnlp
+
+| library | agree | differ | agree % |
+|---|---|---|---|
+| bnunicodenormalizer | 54 | 148 | 26.7% |
+| banglakit `standard` | 122 | 80 | 60.4% |
+| banglakit `mt` | 136 | 66 | 67.3% |
+
+By category (agree / total):
+
+| category | bnunicode | banglakit standard | banglakit mt |
+|---|---|---|---|
+| clean | 11/15 | 12/15 | 12/15 |
+| form | 6/14 | 8/14 | 13/14 |
+| khanda_ta | 2/14 | 5/14 | 5/14 |
+| zero_width | 9/21 | 17/21 | 17/21 |
+| sign_order | 2/24 | 8/24 | 8/24 |
+| nukta | 0/11 | 3/11 | 3/11 |
+| digits | 4/14 | 14/14 | 14/14 |
+| email | 0/8 | 8/8 | 8/8 |
+| url | 0/13 | 13/13 | 13/13 |
+| emoji | 0/18 | 16/18 | 17/18 |
+| punctuation | 9/20 | 7/20 | 12/20 |
+| whitespace | 9/15 | 6/15 | 6/15 |
+| mixed | 2/15 | 5/15 | 8/15 |
+
+`standard` agrees less than `mt` on purpose: `mt` is the profile modeled on LLM/MT preprocessing (NFKC, ASCII punctuation); `standard` keeps typographic quotes and dashes.
+
+## Every difference is categorized
+
+Of the 66 cases where `mt` differs from csebuetnlp, all are documented, in these categories (our own labels):
+
+| category | cases | meaning |
+|---|---|---|
+| intentional design | 49 | a deliberate banglakit decision, with the reasoning in the rule catalog |
+| their bug | 15 | the reference leaves invalid or legacy Unicode that Unicode itself says to fix |
+| intentional design and their bug | 2 | both apply to the same input |
+| our bug | 0 | none found on this snapshot |
+
+## The reasons, by rule
+
+| rule | what banglakit does | what the reference does | cases |
+|---|---|---|---|
+| `nukta` | emits precomposed `য়` `ড়` `ঢ়` (U+09DF / 09DC / 09DD), as keyboards type them | returns NFKC output, with decomposed nukta | 13 |
+| `whitespace` | keeps line breaks (CRLF/CR/LS to LF, 3+ newlines to 2) and trims each line | flattens everything to single spaces and may keep an edge space | 11 |
+| `khanda_ta` | converts the legacy `ত` + hasanta + ZWJ to `ৎ` (Unicode ch. 12) | leaves it unconverted, so `উৎসব` has two spellings | 9 (+1) |
+| `sign_order` (duplicates) | collapses a duplicated vowel sign, hasanta, nukta or `ঁ ং ঃ` | keeps the duplicate | 8 |
+| `punctuation` | normalizes dari spacing, `\|` as dari and `।।` as `॥` | leaves as typed | 7 (+3) |
+| `sign_order` (order) | moves candrabindu after the vowel sign (`হঁাস` becomes `হাঁস`) | leaves it | 6 (+2) |
+| `zero_width` | removes a ZWJ that is not attached to Bengali text, collapses a doubled joiner | keeps them | 4 |
+| `sign_order` S1 | maps the "do not use" sequence `ঋ` + `ৃ` to `ৠ` (Unicode Table 12-11) | leaves it | 1 |
+| punctuation (`ascii` style) | maps an em dash to `-` with no added spaces | pads it as ` - ` | 2 |
+
+(+n = further cases where the same rule is one of several reasons for a mixed input.)
+
+## Examples
+
+| input | csebuetnlp | banglakit `mt` | why |
+|---|---|---|---|
+| `য` + nukta | `য` + nukta | `য়` (one code point) | `nukta` composed style |
+| `কথা ।` | `কথা ।` | `কথা।` | dari spacing |
+| `হঁাস` | `হঁাস` | `হাঁস` | candrabindu order |
+| `রংং` | `রংং` | `রং` | duplicated sign |
+| `উত্` + ZWJ + `সব` | unchanged | `উৎসব` | legacy khanda-ta |
+| `a` CRLF `b` | `a b` | `a` LF `b` | line breaks kept |
+
+If your pipeline needs the reference's behavior for a case, most differences have an option: `nukta="decomposed"` gives strict NFC letters, `collapse_whitespace=False` keeps all whitespace as it is, and `disable=[...]` switches a rule off. See the [normalize guide](../../guides/normalize/).
+
+## Beyond csebuetnlp
+
+Rules with no counterpart in the reference, written from the Unicode Standard:
+
+- `zero_width` keeps meaningful ZWJ/ZWNJ (`র‍্যাব`, `ক্‌ষ`, emoji ZWJ sequences, foreign scripts) and removes only stray ones.
+- `emoji` treats a whole grapheme cluster (skin tone, flag, family, keycap) as one emoji and leaves text symbols (`©`, `™`) alone.
+- `digits="bengali"` protects URLs, e-mail addresses and tokens with Latin letters (`COVID-19`).
+- `explain()` shows which rule changed what.
+
+Full per-case list with inputs and outputs: [`docs/differences.md`](https://github.com/Iamsdt/banglakit/blob/main/docs/differences.md) and [`bench/results/parity.md`](https://github.com/Iamsdt/banglakit/blob/main/bench/results/parity.md) in the repository.

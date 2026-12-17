@@ -1,0 +1,94 @@
+---
+title: banglakit.numwords
+description: Python API reference for banglakit.numwords.
+sidebar:
+  order: 3
+---
+
+Module guide: [Numbers to words](../../../guides/numwords/). Signatures from `python/banglakit/numwords.pyi`.
+
+```python
+from banglakit.numwords import (
+    Replacement, Verbalizer, digits_words, ordinal, to_words,
+    verbalize, verbalize_batch, year_words,
+)
+```
+
+## Types
+
+| name | values |
+|---|---|
+| `Locale` | `"bn-BD"`, `"bn-IN"` |
+| `Lakh` | `"lakh"`, `"lakkho"`, `"লাখ"`, `"লক্ষ"` |
+| `Twenty` | `"bish"`, `"kuri"`, `"বিশ"`, `"কুড়ি"` |
+| `Negative` | `"minus"`, `"rin"`, `"মাইনাস"`, `"ঋণ"` |
+| `TimeStyle` | `"minutes"`, `"colloquial"` |
+| `Rupee` | `"taka"`, `"rupi"`, `"টাকা"`, `"রুপি"` |
+| `VerbalizerId` | `"ids"`, `"date"`, `"time"`, `"currency"`, `"percent"`, `"ordinal"`, `"year"`, `"counter"`, `"range"`, `"number"` |
+
+## Number functions
+
+```python
+def to_words(n: int | float | str, *, locale: Locale = "bn-BD",
+             lakh: Lakh | None = None, twenty: Twenty | None = None,
+             negative: Negative | None = None) -> str: ...
+
+def ordinal(n: int, *, locale: Locale = "bn-BD",
+            lakh: Lakh | None = None, twenty: Twenty | None = None,
+            negative: Negative | None = None) -> str: ...
+
+def year_words(year: int, *, locale: Locale = "bn-BD",
+               lakh: Lakh | None = None, twenty: Twenty | None = None,
+               negative: Negative | None = None) -> str: ...
+
+def digits_words(text: str, *, locale: Locale = "bn-BD") -> str: ...
+```
+
+`to_words` raises `ValueError` for a string that is not a number.
+
+## Verbalize text
+
+```python
+def verbalize(
+    text: str, *, locale: Locale = "bn-BD",
+    **options,   # lakh, twenty, negative, time, rupee, disable
+) -> str: ...
+
+def verbalize_batch(
+    texts: Sequence[str], *, locale: Locale = "bn-BD",
+    threads: int | None = None, **options,
+) -> list[str]: ...
+```
+
+## `Verbalizer`
+
+```python
+class Verbalizer:
+    def __new__(
+        cls, *,
+        locale: Locale = "bn-BD",
+        lakh: Lakh | None = None,
+        twenty: Twenty | None = None,
+        negative: Negative | None = None,
+        time: TimeStyle | None = None,
+        rupee: Rupee | None = None,
+        disable: Sequence[VerbalizerId] | None = None,
+    ) -> Verbalizer: ...
+
+    def verbalize(self, text: str) -> str: ...
+    def verbalize_batch(self, texts: Sequence[str], threads: int | None = None) -> list[str]: ...
+    def explain(self, text: str) -> list[Replacement]: ...
+    def verbalizers(self) -> list[tuple[str, str]]: ...
+    @property
+    def locale(self) -> Locale: ...
+```
+
+## `Replacement`
+
+| attribute | meaning |
+|---|---|
+| `verbalizer` | the `VerbalizerId` that made the replacement |
+| `start`, `end` | code-point span in the input |
+| `byte_start`, `byte_end` | UTF-8 span |
+| `text` | the replaced text, as written |
+| `spoken` | what it was replaced with |

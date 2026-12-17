@@ -1,0 +1,33 @@
+---
+title: License and third-party notices
+description: Apache-2.0, plus the notices for third-party data and crates.
+sidebar:
+  order: 3
+---
+
+## banglakit
+
+banglakit is licensed under the **Apache License, Version 2.0**: free for anyone, for any use, with a patent grant. Copyright 2026 Shudipto Tarafder and banglakit contributors. See [`LICENSE`](https://github.com/Iamsdt/banglakit/blob/main/LICENSE) and [`NOTICE`](https://github.com/Iamsdt/banglakit/blob/main/NOTICE) in the repository.
+
+## Third-party notices
+
+These are summarized from [`THIRD_PARTY_NOTICES.md`](https://github.com/Iamsdt/banglakit/blob/main/THIRD_PARTY_NOTICES.md), which holds the full license texts and is the authoritative file.
+
+| what | used for | license |
+|---|---|---|
+| **okkhor** crate ([crates.io/crates/okkhor](https://crates.io/crates/okkhor)), Copyright (c) 2021 Gulshanur Rahman | the Avro phonetic rules in `banglakit-translit` (a Cargo dependency, `okkhor = "0.10"`; no code copied) | MIT |
+| **Unicode emoji data** (`emoji-data.txt`, Unicode 18.0.0) | generated emoji property tables in `banglakit-normalize` and `banglakit-tokenize` (`scripts/gen_emoji_table.py`) | Unicode License v3 |
+| **Unicode CLDR** `common/rbnf/bn.xml` | the Bengali number words 0–99 and ordinals in `banglakit-numwords` (deviations listed in `docs/numwords.md`) | Unicode License v3 |
+
+No code has been ported from other projects yet.
+
+## Projects used only as references
+
+- **csebuetnlp/normalizer** is licensed CC BY-NC-SA 4.0. banglakit follows a **clean-room** approach: no code, regex tables, character maps or test data were copied, and the API and option names are our own. It is used only as an external black box in the benchmark and parity scripts (same input in, compare outputs and speed), is never a dependency, and is not listed in the notices because nothing is copied.
+- **bnunicodenormalizer** (MIT, Bengali.AI) was reviewed; nothing from it is ported.
+- **rupantor** (MPL-2.0) was used once as an external oracle to evaluate okkhor against the reference Avro grammar; it is not a dependency and nothing was copied.
+- Other Bengali packages (bangla-normalizer, bangla-text-normalizer) were not used. PII formats were written from public documentation; no code or regex tables were taken from other PII libraries.
+
+## Using banglakit
+
+You may use, modify and distribute banglakit under Apache-2.0, including in commercial products. Keep the `LICENSE` and `NOTICE` files with copies, and keep the third-party notices above with binary distributions that include okkhor.

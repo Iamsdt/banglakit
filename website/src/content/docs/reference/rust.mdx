@@ -1,0 +1,149 @@
+---
+title: Rust API
+description: Crates, cargo features and the main types of the banglakit Rust API.
+sidebar:
+  order: 10
+---
+
+import { Aside, LinkButton } from '@astrojs/starlight/components';
+
+Full generated API docs will be on docs.rs once the crates are published:
+
+<LinkButton href="https://docs.rs/banglakit" variant="secondary" icon="external">docs.rs/banglakit</LinkButton>
+
+Until then, build them locally with `cargo doc --workspace --no-deps --open` in the repository. Every public item is documented (`missing_docs` is a warning in the workspace) and most have a doctest.
+
+## Crates
+
+```
+banglakit-core       shared types: Locale, Error
+banglakit-normalize  v0.1  Unicode cleanup + LLM/MT normalizer
+banglakit-pii        v0.2  PII detection
+banglakit-numwords   v0.3  numbers, dates, time, currency to Bengali words
+banglakit-translit   v0.4  Avro phonetic (wraps okkhor)
+banglakit-tokenize   v0.4  sentence + word tokenizer
+banglakit            umbrella crate; cargo features pick modules
+banglakit-py         PyO3 bindings only (not published)
+```
+
+Dependency direction: `core` ← feature crates ← `banglakit` ← `banglakit-py`. (`numwords` depends on `pii` for phone/ID spans.)
+
+## Cargo features of `banglakit`
+
+| feature | enables | re-export |
+|---|---|---|
+| `normalize` | `banglakit-normalize` | `banglakit::normalize` |
+| `pii` | `banglakit-pii` | `banglakit::pii` |
+| `numwords` | `banglakit-numwords` | `banglakit::numwords` |
+| `translit` | `banglakit-translit` | `banglakit::translit` |
+| `tokenize` | `banglakit-tokenize` | `banglakit::tokenize` |
+
+`default = ["normalize", "pii", "numwords", "translit", "tokenize"]`. `banglakit::core` is always available.
+
+```toml
+banglakit = { version = "0.0.1", default-features = false, features = ["normalize"] }
+```
+
+Rust edition 2024, minimum supported Rust version 1.85. `unsafe` code is forbidden in the workspace.
+
+## `banglakit::core`
+
+| item | notes |
+|---|---|
+| `Locale` | `BnBd` (default), `BnIn`; `#[non_exhaustive]`, `Copy`; `as_str()`, `Display`, `FromStr` |
+| `Error` | `UnknownLocale(String)`, `UnknownRule(String)`, `UnknownOption { name, value }`, `InvalidNumber(String)`; `#[non_exhaustive]` |
+| `Result<T>` | `std::result::Result<T, Error>` |
+
+Every module re-exports `Error` and `Locale`.
+
+## `banglakit::normalize`
+
+| item | notes |
+|---|---|
+| `Normalizer` | `new(locale, config)`, `with_rules(locale, Vec<Box<dyn Rule>>)`, `clean(&str) -> Cow<str>`, `clean_batch(&[S]) -> Vec<String>`, `explain(&str) -> Vec<Change>`, `rules() -> Vec<(RuleId, &'static str)>`, `locale()` |
+| `clean(text, locale) -> String` | standard profile, one-off |
+| `Config` | fields `form`, `nukta`, `digits`, `emails`, `urls`, `emoji`, `punctuation`, `collapse_whitespace`, `disabled`; `from_profile(Profile)`, `set_option(name, value)`, `disable(rule)`; `#[non_exhaustive]` |
+| `Profile` | `Minimal`, `Standard`, `Mt` |
+| `Form` | `Nfc`, `Nfkc` |
+| `NuktaStyle` | `Composed`, `Decomposed` |
+| `DigitStyle` | `Keep`, `Ascii`, `Bengali` |
+| `PunctStyle` | `Keep`, `Standard`, `Ascii` |
+| `Replace` | `Keep`, `Remove`, `Token(String)`; `FromStr` / `Display` (`"token:<URL>"`) |
+| `Change` | `rule: RuleId`, `before: String`, `after: String` |
+| `RuleId` | `Form`, `KhandaTa`, `ZeroWidth`, `SignOrder`, `Nukta`, `Email`, `Url`, `Emoji`, `Digits`, `Punctuation`, `Whitespace`, `Custom(&'static str)`; `ALL`, `as_str()` |
+| `Rule` (trait) | `id()`, `description()`, `apply<'a>(&self, &'a str, &Context) -> Cow<'a, str>` |
+| `Context` | `locale` |
+| `unicode::{FormRule, KhandaTaRule, ZeroWidthRule, SignOrderRule, NuktaRule}` | built-in rules |
+| `text::{DigitsRule, PunctuationRule, WhitespaceRule}` | built-in rules |
+| `web::{EmailRule, UrlRule, EmojiRule}` | built-in rules |
+
+## `banglakit::pii`
+
+| item | notes |
+|---|---|
+| `Scanner` | `new(locale, config)`, `with_detectors(locale, Vec<Box<dyn Detector>>, config)`, `scan(&str) -> Vec<Detection>`, `scan_batch`, `redact(&str, &Redaction) -> Cow<str>`, `redact_batch`, `detectors()`, `locale()`, `min_confidence()` |
+| `scan(text, locale)`, `redact(text, locale)` | one-offs with defaults (`redact` uses medium confidence and labels) |
+| `Config` | `kinds: Option<Vec<PiiKind>>`, `min_confidence`, `context_window`; `Default` is `None`, `Low`, 30 |
+| `Detection` | `kind`, `confidence`, `start`, `end` (bytes), `char_start`, `char_end`, `text` |
+| `PiiKind` | `BdNid`, `BdBirthReg`, `BdPhone`, `InPhone`, `Aadhaar`, `Pan`, `BdPassport`, `InPassport`, `Epic`, `Email`, `Custom(&'static str)`; `ALL`, `as_str()` |
+| `Confidence` | `Low`, `Medium`, `Verified` |
+| `Redaction` | `Label`, `Mask { ch, keep_last }`, `Remove`; `FromStr` / `Display` |
+| `Detector` (trait) | `id()`, `description()`, `keywords()`, `find(&str, &Context) -> Vec<Candidate>` |
+| `Candidate`, `Context` | detector plumbing; `Candidate::new(start, end, confidence)` |
+| `default_kinds(locale)` | the locale's default kinds |
+| `DEFAULT_CONTEXT_WINDOW`, `MAX_REDACT_PASSES` | 30 and 4 |
+| `detectors` | the built-in detectors |
+
+## `banglakit::numwords`
+
+| item | notes |
+|---|---|
+| `to_words(i128, Locale, &Options) -> String` | cardinal |
+| `number_words(&str, Locale, &Options) -> Result<String, Error>` | decimals, grouping, Bengali digits |
+| `ordinal(u128, ..)`, `year_words(u32, ..)`, `date_day_words(u8, ..) -> Option<String>`, `digits_words(&str, Locale)` | |
+| `Verbalizer` | `new(locale, config)`, `verbalize(&str) -> Cow<str>`, `verbalize_batch`, `explain(&str) -> Vec<Replacement>`, `verbalizers()`, `locale()`, `config()` |
+| `verbalize(text, locale) -> String` | one-off with the default config |
+| `Config` | `numbers: Options`, `time: TimeStyle`, `rupee: Option<RupeeWord>`, `disabled: Vec<VerbalizerId>`; `set_option(name, value)`, `disable(id)`, `enabled(id)` |
+| `Options` | `lakh: Option<LakhWord>`, `twenty: Option<TwentyWord>`, `negative: Option<NegativeWord>`; `set_option` |
+| `LakhWord` | `Lakh`, `Lakkho` |
+| `TwentyWord` | `Bish`, `Kuri` |
+| `NegativeWord` | `Minus`, `Rin` |
+| `TimeStyle` | `Minutes`, `Colloquial` |
+| `RupeeWord` | `Taka`, `Rupi`; `default_for(locale)` |
+| `VerbalizerId` | `Ids`, `Date`, `Time`, `Currency`, `Percent`, `Ordinal`, `Year`, `Counter`, `Range`, `Number`; `ALL`, `as_str()`, `description()` |
+| `Replacement` | `verbalizer`, `start`, `end`, `char_start`, `char_end`, `text`, `spoken` |
+
+## `banglakit::tokenize`
+
+| item | notes |
+|---|---|
+| `Tokenizer` | `new(locale, config)`, `sentences(&str) -> Vec<Span>`, `words(&str) -> Vec<Token>`, `sentences_batch`, `words_batch`, `rules()`, `locale()`, `config()` |
+| `sentences(text, locale, &config)`, `words(text, locale, &config)` | one-offs |
+| `abbreviations(locale) -> &'static [&'static str]` | the built-in list |
+| `Config` | `newlines: NewlineMode`, `punct: bool`, `abbreviations: Vec<String>`; `enable(id)`, `disable(id)`, `set_option(name, value)`, `is_enabled(RuleId)`, `set_rule(RuleId, bool)` |
+| `NewlineMode` | `Paragraph`, `Line` |
+| `RuleId` | the 17 rules; `ALL`, `as_str()`, `description()`, `default_enabled()` |
+| `Span<'a>` | `text`, `start`, `end`, `char_start`, `char_end` |
+| `Token<'a>` | `text`, `kind: TokenKind`, `start`, `end`, `char_start`, `char_end` |
+| `TokenKind` | `Word`, `Number`, `Punct`, `Url`, `Email`, `Emoji`, `Symbol`, `Other`; `ALL`, `as_str()` |
+
+## `banglakit::translit`
+
+| item | notes |
+|---|---|
+| `Transliterator` | `new(locale, config)`, `transliterate(&str) -> Cow<str>`, `transliterate_batch`, `explain(&str) -> Vec<Segment>`, `locale()`, `config()` |
+| `avro_to_bengali(text, locale) -> String` | one-off with the default config |
+| `Config` | `keep_urls`, `keep_emails`, `keep_digits`, `verbatim` |
+| `Segment` | `kind: SegmentKind`, `start`, `end`, `char_start`, `char_end`, `text`, `output` |
+| `SegmentKind` | `Phonetic`, `Number`, `NonAscii`, `Url`, `Email`, `Verbatim`; `ALL`, `as_str()` |
+
+<Aside type="note">
+  The `Config` structs are `#[non_exhaustive]`: build them with `Config::default()` (or `from_profile`) and assign fields, rather than with a struct literal. This lets new options be added without breaking your code.
+</Aside>
+
+## Conventions
+
+- Reusable objects (`Normalizer`, `Scanner`, `Verbalizer`, `Tokenizer`, `Transliterator`) are `Send + Sync`: build once, share.
+- Single-text methods return `Cow<'a, str>` and borrow when nothing changed; batch methods return owned `Vec<String>`.
+- Batch methods take `&[S]` where `S: AsRef<str> + Sync` and use rayon's global pool for 64 or more items.
+- `set_option(name, value)` uses the same option names and string values as the Python API, so a config can come from a file or a CLI.

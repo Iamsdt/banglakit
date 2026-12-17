@@ -1,0 +1,71 @@
+---
+title: Locales and conventions
+description: bn-BD and bn-IN across every module.
+sidebar:
+  order: 1
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Bangladeshi (`bn-BD`, the default) and Indian (`bn-IN`) Bengali are both first-class. They share a script but differ in spelling, number words, currency and identifiers. banglakit never rewrites spelling: both `সরকারি` (bn-BD) and `সরকারী` (bn-IN) are valid text.
+
+## Rule: every function takes a locale
+
+Every public function takes a locale, even where it does not branch on it yet. That way locale-specific behavior can be added without an API change. See [Locales](../../getting-started/locales/) for how to pass it.
+
+## What differs, by module
+
+### numwords
+
+| | bn-BD | bn-IN | option |
+|---|---|---|---|
+| 10⁵ | লাখ | লক্ষ | `lakh` |
+| 20 | বিশ | কুড়ি | `twenty` |
+| 14 | চৌদ্দ | চোদ্দো | none |
+| 52 | বায়ান্ন | বাহান্ন | none |
+| ₹ / Rs / INR | রুপি | টাকা | `rupee` |
+| clock hours | একটা দুইটা তিনটা চারটা … ছয়টা … নয়টা | একটা দুটো তিনটে চারটে … ছটা … নটা | none |
+| ৳ / Tk / BDT | টাকা | টাকা | none |
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.numwords import to_words, verbalize
+
+    to_words(150000)                          # 'এক লাখ পঞ্চাশ হাজার'
+    to_words(150000, locale="bn-IN")          # 'এক লক্ষ পঞ্চাশ হাজার'
+    verbalize("₹1,200")                       # 'এক হাজার দুইশো রুপি'
+    verbalize("₹1,200", locale="bn-IN")       # 'এক হাজার দুইশো টাকা'
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    let o = Options::default();
+    to_words(150_000, Locale::BnBd, &o);      // "এক লাখ পঞ্চাশ হাজার"
+    to_words(150_000, Locale::BnIn, &o);      // "এক লক্ষ পঞ্চাশ হাজার"
+    verbalize("₹1,200", Locale::BnBd);        // "এক হাজার দুইশো রুপি"
+    verbalize("₹1,200", Locale::BnIn);        // "এক হাজার দুইশো টাকা"
+    ```
+  </TabItem>
+</Tabs>
+
+All locale differences have an option, so you can pick the other locale's word without switching locale.
+
+### pii
+
+The locale chooses the default detectors:
+
+| locale | default kinds |
+|---|---|
+| `bn-BD` | `bd_nid`, `bd_birth_reg`, `bd_phone`, `bd_passport`, `email` |
+| `bn-IN` | `in_phone`, `aadhaar`, `pan`, `in_passport`, `epic`, `email` |
+
+Any kind can be enabled for any locale with `kinds=[...]`. A Bangladeshi phone number is therefore not found by a `bn-IN` scanner unless you ask for `bd_phone`, and the reverse.
+
+### normalize, tokenize, translit
+
+No locale-specific behavior today: the rules are about Unicode and orthography, not about a country. The locale is accepted and reported (`Normalizer.locale`) so rules can be added later. Avro phonetic is the same in both locales.
+
+## Locale tags
+
+`"bn-BD"` and `"bn-IN"` are the canonical forms. Parsing is case-insensitive and treats `_` as `-` (`"bn_in"` works). Anything else is an error (`ValueError` in Python, `Error::UnknownLocale` in Rust). Rust's `Locale` is `#[non_exhaustive]`, so more locales can be added without a breaking change.

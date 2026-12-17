@@ -1,0 +1,183 @@
+:root {
+  --sl-font: 'Inter', 'Noto Sans Bengali', system-ui, sans-serif;
+  --sl-font-mono: 'JetBrains Mono', 'Noto Sans Bengali', ui-monospace, monospace;
+  --bk-coral: #f26a4b;
+}
+
+/* Dark theme (default) */
+:root {
+  --sl-color-accent-low: #06382b;
+  --sl-color-accent: #11a874;
+  --sl-color-accent-high: #7be8c0;
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #eef2f0;
+  --sl-color-gray-2: #c3cbc7;
+  --sl-color-gray-3: #8e9a95;
+  --sl-color-gray-4: #56625d;
+  --sl-color-gray-5: #323b37;
+  --sl-color-gray-6: #1f2623;
+  --sl-color-black: #141a18;
+}
+
+/* Light theme */
+:root[data-theme='light'] {
+  --sl-color-accent-low: #c4f2df;
+  --sl-color-accent: #0b7a57;
+  --sl-color-accent-high: #064733;
+  --sl-color-white: #101614;
+  --sl-color-gray-1: #1b2420;
+  --sl-color-gray-2: #34413b;
+  --sl-color-gray-3: #5a6963;
+  --sl-color-gray-4: #86948e;
+  --sl-color-gray-5: #c9d3ce;
+  --sl-color-gray-6: #e8eeeb;
+  --sl-color-gray-7: #f3f7f5;
+  --sl-color-black: #ffffff;
+}
+
+/* Bengali text in prose and code gets proper line height. */
+.sl-markdown-content :lang(bn),
+.sl-markdown-content code {
+  line-height: 1.7;
+}
+.bn {
+  font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
+}
+
+/* Tabs: make the Python / Rust choice feel like a switch. */
+starlight-tabs [role='tab'] {
+  font-weight: 500;
+}
+
+/* ---- Site title (text logo) ---- */
+.bk-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  color: var(--sl-color-white);
+  text-decoration: none;
+}
+.bk-logo-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.5rem;
+  background: var(--sl-color-accent);
+  color: #fff;
+  font-family: 'Noto Sans Bengali', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  position: relative;
+}
+.bk-logo-mark::after {
+  content: '';
+  position: absolute;
+  top: -0.15rem;
+  right: -0.15rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--bk-coral);
+}
+.bk-logo-text b {
+  color: var(--sl-color-accent-high);
+  font-weight: 700;
+}
+
+/* ---- Language switcher ---- */
+.lang-switch {
+  display: inline-flex;
+  padding: 0.18rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 999px;
+  background: var(--sl-color-bg-nav);
+  margin-inline-end: 0.5rem;
+}
+.lang-switch button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  padding: 0.22rem 0.8rem;
+  border-radius: 999px;
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-color-gray-3);
+  transition: background 0.15s, color 0.15s;
+}
+.lang-switch button:hover {
+  color: var(--sl-color-white);
+}
+.lang-switch button:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 1px;
+}
+:root[data-lang='python'] .lang-switch button[data-lang='python'],
+:root[data-lang='rust'] .lang-switch button[data-lang='rust'] {
+  background: var(--sl-color-accent);
+  color: #fff;
+}
+.mobile-menu-lang {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ---- Home page ---- */
+.bk-hero-card {
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 1rem;
+  background: var(--sl-color-gray-6);
+  padding: 1.25rem 1.5rem;
+  font-size: var(--sl-text-lg);
+  line-height: 1.9;
+  width: min(100%, 26rem);
+  box-shadow: 0 20px 50px -25px color-mix(in srgb, var(--sl-color-accent) 60%, transparent);
+}
+.bk-hero-card .lbl {
+  display: block;
+  font-family: var(--sl-font);
+  font-size: var(--sl-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sl-color-gray-3);
+}
+.bk-hero-card .before {
+  color: var(--sl-color-gray-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--bk-coral);
+  font-family: 'Noto Sans Bengali', sans-serif;
+}
+.bk-hero-card .after {
+  color: var(--sl-color-accent-high);
+  font-weight: 600;
+  font-family: 'Noto Sans Bengali', sans-serif;
+}
+.bk-hero-card hr {
+  border: 0;
+  border-top: 1px dashed var(--sl-color-gray-5);
+  margin: 0.6rem 0;
+}
+.bk-tag {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+.bk-note {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+}
+
+/* Wide tables scroll instead of breaking the layout. */
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+}

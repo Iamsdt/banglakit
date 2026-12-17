@@ -1,0 +1,241 @@
+---
+title: PII detection
+description: Detect and redact Bangladeshi and Indian identifiers in Bengali text, with confidence levels.
+sidebar:
+  order: 2
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+`pii` (v0.2) finds personal identifiers in raw text, Bengali digits included, and returns spans in the **original** text. It uses regex plus checksums in Rust. Every identifier type is a named detector, every detection carries a confidence, and `redact` can label, mask or remove what it finds.
+
+<Aside type="note" title="Names and addresses">
+  Person names and addresses need a statistical (NER) model, not regexes. They are planned as an optional extra (`banglakit[ner]`), never in the core wheel.
+</Aside>
+
+## Quick start
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.pii import redact, scan
+
+    text = "নাম: রহিম, মোবাইল: ০১৭১২-৩৪৫৬৭৮, ইমেইল rahim@example.com"
+    for d in scan(text):
+        print(d.kind, d.confidence, d.start, d.end, repr(d.text))
+    # bd_phone medium 19 31 '০১৭১২-৩৪৫৬৭৮'
+    # email medium 39 56 'rahim@example.com'
+
+    redact(text)                    # 'নাম: রহিম, মোবাইল: <BD_PHONE>, ইমেইল <EMAIL>'
+    redact(text, style="mask:4")    # 'নাম: রহিম, মোবাইল: *****-**৫৬৭৮, ইমেইল *****@******e.com'
+    redact(text, style="remove")    # 'নাম: রহিম, মোবাইল: , ইমেইল '
+
+    for d in scan("আধার 2345 6789 0124", locale="bn-IN"):
+        print(d.kind, d.confidence)  # aadhaar verified
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::pii::{Config, Redaction, Scanner};
+
+    let text = "নাম: রহিম, মোবাইল: ০১৭১২-৩৪৫৬৭৮, ইমেইল rahim@example.com";
+    let s = Scanner::new(Locale::BnBd, Config::default());
+    for d in s.scan(text) {
+        println!("{} {} {}..{} {}", d.kind, d.confidence, d.start, d.end, d.text);
+    }
+    // bd_phone medium 45..79 ০১৭১২-৩৪৫৬৭৮     (byte offsets)
+    // email medium 97..114 rahim@example.com
+
+    s.redact(text, &Redaction::Label);
+    // "নাম: রহিম, মোবাইল: <BD_PHONE>, ইমেইল <EMAIL>"
+    s.redact(text, &"mask:4".parse::<Redaction>()?);
+    // "নাম: রহিম, মোবাইল: *****-**৫৬৭৮, ইমেইল *****@******e.com"
+
+    // One-liners with defaults:
+    let found = banglakit::pii::scan(text, Locale::BnBd);
+    let safe = banglakit::pii::redact(text, Locale::BnBd);
+    ```
+  </TabItem>
+</Tabs>
+
+## Detectors
+
+| kind | default in | shape (after Bengali digits become ASCII) | base confidence |
+|---|---|---|---|
+| `bd_nid` | bn-BD | 10, 13 or 17 digits; 17 = birth year (1900–2099) + 13 | low |
+| `bd_birth_reg` | bn-BD | 17 digits starting with the birth year (1900–2099) | low |
+| `bd_phone` | bn-BD | `01[3-9]` + 8 digits; or `880` / `+880` / `00880` / `+88 0` + `1[3-9]` + 8 digits | medium with `+`/`00`, else low |
+| `bd_passport` | bn-BD | `AB1234567` (2 letters + 7 digits) or `A12345678` (1 letter + 8 digits) | low |
+| `in_phone` | bn-IN | `[6-9]` + 9 digits; optional `+91` / `0091` / `91` / trunk `0` | medium with `+`/`00`, else low |
+| `aadhaar` | bn-IN | 12 digits, first 2–9, Verhoeff check digit; plain or `dddd dddd dddd` / `dddd-dddd-dddd` | verified (no match if the checksum fails) |
+| `pan` | bn-IN | `AAA` + holder type `[ABCFGHJLPT]` + letter + 4 digits + letter | medium |
+| `in_passport` | bn-IN | 1 letter + 7 digits | low |
+| `epic` | bn-IN | 3 letters + 7 digits (voter ID) | low |
+| `email` | both | ASCII `local@domain.tld`, alphabetic TLD | medium |
+
+Letters must be upper case (`abcpd1234e` is not a PAN). Phones may have one space, hyphen or dot between any two digits (`017-1234-5678`, `+880 1712 345678`), but every digit group needs at least 2 digits. Landlines are not detected. Any kind can be enabled for any locale with `kinds=[...]`.
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.pii import Scanner
+
+    s = Scanner(locale="bn-IN", kinds=["aadhaar", "email"], min_confidence="medium")
+    s.detectors()   # [('aadhaar', 'Aadhaar number: 12 digits, ...'), ('email', 'E-mail address: ...')]
+    s.scan("a@b.com 2345 6789 0124")
+    # [Detection(kind='email', confidence='medium', start=0, end=7, ...),
+    #  Detection(kind='aadhaar', confidence='verified', start=8, end=22, ...)]
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::pii::{Config, Confidence, PiiKind, Scanner};
+
+    let mut config = Config::default();
+    config.kinds = Some(vec![PiiKind::Aadhaar, PiiKind::Email]);
+    config.min_confidence = Confidence::Medium;
+    let s = Scanner::new(Locale::BnIn, config);
+    for d in s.scan("আধার 2345 6789 0124, a@b.com") {
+        println!("{} {} {}", d.kind, d.confidence, d.text);
+    }
+    // aadhaar verified 2345 6789 0124
+    // email medium a@b.com
+    ```
+
+    `banglakit::pii::default_kinds(locale)` returns the locale's default kinds. `Config` also has `context_window` (default 30 chars searched for keywords on each side).
+  </TabItem>
+</Tabs>
+
+## Confidence
+
+| level | meaning |
+|---|---|
+| `verified` | the shape matches **and** a checksum passes. Only Aadhaar has a public checksum (Verhoeff). |
+| `medium` | the shape matches and a context keyword is within 30 characters before or after it; **or** the shape identifies the kind by itself: e-mail, PAN, a phone written with `+`/`00` and its country code. |
+| `low` | the shape only. Bare 10/13/17-digit runs, bare phones, passport and EPIC shapes are also common for order numbers, account numbers and codes. |
+
+`scan` returns every confidence by default (`min_confidence="low"`). `redact` uses `"medium"` by default, so a bare `01712345678` with no keyword nearby is **not** redacted unless you ask:
+
+```python
+redact("01712345678")                        # '01712345678'
+redact("01712345678", min_confidence="low")  # '<BD_PHONE>'
+```
+
+Over-redaction is the safer failure for PII, so consider `min_confidence="low"` for datasets.
+
+### Context keywords
+
+Keywords are matched case-insensitively. English keywords must sit at word boundaries (`pan` does not match in `panel`); Bengali keywords are substrings. `য়` `ড়` `ঢ়` match whether written as one code point or as letter + nukta.
+
+| kind | keywords (examples) |
+|---|---|
+| `bd_nid` | nid, national id, id card, voter id, smart card, এনআইডি, জাতীয় পরিচয়, পরিচয়পত্র, ভোটার আইডি |
+| `bd_birth_reg` | birth registration, birth certificate, brn, bdris, জন্ম নিবন্ধন, জন্ম সনদ |
+| `bd_phone` / `in_phone` | phone, mobile, cell, tel, contact, whatsapp, bkash, nagad, upi, মোবাইল, ফোন, যোগাযোগ |
+| `aadhaar` | aadhaar, aadhar, uidai, uid, আধার |
+| `pan` | pan, permanent account, income tax, প্যান |
+| `*_passport` | passport, pp no, পাসপোর্ট |
+| `epic` | epic, voter, elector, ভোটার, সচিত্র পরিচয়পত্র |
+| `email` | email, e-mail, mail, ইমেইল, ই-মেইল |
+
+The full lists are in [`docs/pii.md`](https://github.com/Iamsdt/banglakit/blob/main/docs/pii.md).
+
+### The 17-digit ambiguity
+
+NID (17 digits) and birth registration (17 digits) both start with the birth year and have no checksum. The nearest keyword decides:
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    [(d.kind, d.confidence) for d in scan("NID 1990123456789 ও জন্ম নিবন্ধন 19901234567890123")]
+    # [('bd_nid', 'medium'), ('bd_birth_reg', 'medium')]
+    [(d.kind, d.confidence) for d in scan("1990123456789")]
+    # [('bd_nid', 'low')]       # no keyword: one bd_nid detection at low
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    let s = Scanner::new(Locale::BnBd, Config::default());
+    s.scan("NID 1990123456789 ও জন্ম নিবন্ধন 19901234567890123");
+    // [bd_nid medium, bd_birth_reg medium]
+    s.scan("1990123456789");
+    // [bd_nid low]
+    ```
+  </TabItem>
+</Tabs>
+
+## Redaction styles
+
+| style | result for `০১৭১২-৩৪৫৬৭৮` (bd_phone) |
+|---|---|
+| `"label"` (default) | `<BD_PHONE>` (the kind id in upper case) |
+| `"remove"` | the detection is deleted |
+| `"mask"` | `*****-******` (every letter or digit becomes `*`, separators stay) |
+| `"mask:N"` | keep the last N: `"mask:4"` gives `*****-**৫৬৭৮` |
+| `"mask:C:N"` | mask character `C`, keep the last N: `"mask:#:2"` gives `#####-####৭৮` |
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    redact(text, style="mask:#:2")    # 'নাম: রহিম, মোবাইল: #####-####৭৮, ইমেইল #####@#######.#om'
+    redact("x", style="bogus")        # ValueError: invalid value for option style: "bogus"
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::pii::Redaction;
+
+    Redaction::Label;
+    Redaction::Remove;
+    Redaction::Mask { ch: '#', keep_last: 2 };
+    let r: Redaction = "mask:#:2".parse()?;   // FromStr / Display use the string forms
+    ```
+  </TabItem>
+</Tabs>
+
+`redact` re-scans its own output (up to 4 passes) until nothing is found, because removing one detection can let a neighbour that was glued to it stand alone.
+
+## Offsets
+
+The scanner folds `০`–`৯` to `0`–`9` one character for one character, runs the detectors on the folded text and maps every span back, so `Detection.text` is exactly what was written.
+
+| | Python | Rust |
+|---|---|---|
+| `start` / `end` | code-point indices: `text[d.start:d.end] == d.text` | byte offsets: `&text[d.start..d.end] == d.text` |
+| other offsets | `byte_start` / `byte_end` (UTF-8) | `char_start` / `char_end` |
+
+## Batch
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.pii import redact_batch, scan_batch
+
+    redact_batch(["ফোন 01712345678", "x"], min_confidence="low")   # ['ফোন <BD_PHONE>', 'x']
+    scan_batch(texts, threads=4)         # list of list of Detection
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    let all: Vec<Vec<_>> = s.scan_batch(&texts);
+    let red: Vec<String> = s.redact_batch(&texts, &Redaction::Label);
+    ```
+  </TabItem>
+</Tabs>
+
+Rust (single thread) scans about 180 MB/s of Bengali text with the `bn-BD` defaults.
+
+## How false positives are kept down
+
+1. **Boundaries.** A match is rejected if an ASCII letter, digit or `_` touches it, if a `.`, `,`, `/` or `-` plus another digit continues it (`12.5`, `1,234`), or if it is grouped with spaces and a group of 1–4 digits continues it (a card number `1234 5678 9012 3456` holds no Aadhaar).
+2. **Overlaps.** All candidates of all enabled detectors are ranked by confidence, then nearest keyword, then specificity (`email > aadhaar > pan > epic > bd_passport > in_passport > bd_phone > in_phone > bd_nid > bd_birth_reg`), then length. The best is kept; everything overlapping it is dropped. `min_confidence` applies afterwards, so raising it only removes detections.
+3. **Redaction re-scans** (see above).
+
+## Custom detectors (Rust)
+
+Every detector implements the `Detector` trait (`banglakit::pii::Detector`, with `Candidate` and `Context`). Build a scanner from your own list with `Scanner::with_detectors`. Built-in detectors are in `banglakit::pii::detectors`. `PiiKind::Custom("name")` identifies your kind.
+
+## Sources and limits
+
+Formats and sources (BTRC numbering plan, UK Home Office note on Bangladesh documents, UIDAI, Income Tax Department, ICAO Doc 9303) are listed in [`docs/pii.md`](https://github.com/Iamsdt/banglakit/blob/main/docs/pii.md). Where only a secondary source was found, the page says so; treat those formats as best effort. Not detected: BD/IN landlines, BTRC 13-digit IoT numbers, Aadhaar Virtual ID, BD TIN, GSTIN, bank accounts and cards.

@@ -10,3 +10,7 @@ dist/
 .vscode/
 /data/
 BEST_SOFTWARE_PRACTICES.md
+
+website/node_modules/
+website/dist/
+website/.astro/

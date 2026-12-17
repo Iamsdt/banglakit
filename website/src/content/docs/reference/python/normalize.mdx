@@ -1,0 +1,94 @@
+---
+title: banglakit.normalize
+description: Python API reference for banglakit.normalize.
+sidebar:
+  order: 1
+---
+
+Module guide: [Normalize](../../../guides/normalize/). Signatures below come from `python/banglakit/normalize.pyi`.
+
+```python
+from banglakit.normalize import Change, Normalizer, clean, clean_batch
+```
+
+## Types
+
+| name | values |
+|---|---|
+| `Locale` | `"bn-BD"`, `"bn-IN"` (case and `_` vs `-` not significant) |
+| `Profile` | `"minimal"`, `"standard"`, `"mt"` |
+| `Form` | `"nfc"`, `"nfkc"` |
+| `NuktaStyle` | `"composed"`, `"decomposed"` |
+| `DigitStyle` | `"keep"`, `"ascii"`, `"bengali"` |
+| `PunctStyle` | `"keep"`, `"standard"`, `"ascii"` |
+| `Replace` | `"keep"`, `"remove"` or `"token:<TEXT>"` (for example `"token:<URL>"`) |
+| `RuleId` | `"form"`, `"khanda_ta"`, `"zero_width"`, `"sign_order"`, `"nukta"`, `"email"`, `"url"`, `"emoji"`, `"digits"`, `"punctuation"`, `"whitespace"` |
+
+## `clean`
+
+```python
+def clean(
+    text: str,
+    *,
+    locale: Locale = "bn-BD",
+    profile: Profile = "standard",
+    **options,   # form, nukta, digits, emails, urls, emoji, punctuation, collapse_whitespace, disable
+) -> str: ...
+```
+
+Cleans one text. Options that are `None` keep the profile value. Raises `ValueError` for an unknown locale, profile, option value or rule id.
+
+## `clean_batch`
+
+```python
+def clean_batch(
+    texts: Sequence[str],
+    *,
+    locale: Locale = "bn-BD",
+    profile: Profile = "standard",
+    threads: int | None = None,
+    **options,
+) -> list[str]: ...
+```
+
+Cleans many texts; releases the GIL. `threads`: see [Batch and threading](../../../concepts/batch-and-threading/).
+
+## `Normalizer`
+
+```python
+class Normalizer:
+    def __new__(
+        cls, *,
+        locale: Locale = "bn-BD",
+        profile: Profile = "standard",
+        form: Form | None = None,
+        nukta: NuktaStyle | None = None,
+        digits: DigitStyle | None = None,
+        emails: Replace | None = None,
+        urls: Replace | None = None,
+        emoji: Replace | None = None,
+        punctuation: PunctStyle | None = None,
+        collapse_whitespace: bool | None = None,
+        disable: Sequence[RuleId] | None = None,
+    ) -> Normalizer: ...
+
+    def clean(self, text: str) -> str: ...
+    def clean_batch(self, texts: Sequence[str], threads: int | None = None) -> list[str]: ...
+    def explain(self, text: str) -> list[Change]: ...
+    def rules(self) -> list[tuple[str, str]]: ...
+    @property
+    def locale(self) -> Locale: ...
+```
+
+Thread-safe. Build once and reuse. `rules()` returns `(rule_id, description)` pairs in pipeline order for the rules this normalizer runs.
+
+## `Change`
+
+```python
+class Change:
+    rule: str      # the rule that changed the text
+    before: str    # text before the rule ran
+    after: str     # text after the rule ran
+```
+
+Immutable, hashable, comparable.

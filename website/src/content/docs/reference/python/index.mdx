@@ -1,0 +1,29 @@
+---
+title: Python API overview
+description: The banglakit Python package at a glance.
+sidebar:
+  order: 0
+---
+
+```python
+import banglakit
+banglakit.__version__        # '0.0.1'
+```
+
+| submodule | main entry points | page |
+|---|---|---|
+| `banglakit.normalize` | `clean`, `clean_batch`, `Normalizer`, `Change` | [normalize](./normalize/) |
+| `banglakit.pii` | `scan`, `redact`, `scan_batch`, `redact_batch`, `Scanner`, `Detection` | [pii](./pii/) |
+| `banglakit.numwords` | `to_words`, `ordinal`, `year_words`, `digits_words`, `verbalize`, `verbalize_batch`, `Verbalizer`, `Replacement` | [numwords](./numwords/) |
+| `banglakit.tokenize` | `sentences`, `words`, `tokens`, `*_batch`, `abbreviations`, `Tokenizer`, `Token` | [tokenize](./tokenize/) |
+| `banglakit.translit` | `avro`, `avro_batch`, `Transliterator`, `Segment` | [translit](./translit/) |
+
+## Conventions
+
+- All options are keyword-only. A value of `None` means "keep the default (or the profile value)".
+- `locale` is `"bn-BD"` (default) or `"bn-IN"`; case and `_` vs `-` do not matter.
+- Invalid options raise `ValueError` (unknown locale, rule, option value) and `TypeError` (wrong type, for example `threads`).
+- Batch functions take `threads: int | None` and release the GIL; see [Batch and threading](../../concepts/batch-and-threading/).
+- Result objects (`Change`, `Detection`, `Replacement`, `Token`, `Segment`) are immutable, hashable and comparable.
+- Offsets (`start`, `end`) are code-point indices into the Python string; `byte_start` / `byte_end` index the UTF-8 encoding.
+- The package ships `.pyi` stubs for every public function and a `py.typed` marker.

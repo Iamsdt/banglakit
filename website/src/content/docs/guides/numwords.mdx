@@ -1,0 +1,250 @@
+---
+title: Numbers to words (numwords)
+description: Spoken-form Bengali for TTS. Numbers, dates, times, currency, percentages and IDs become Bengali words.
+sidebar:
+  order: 3
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+`numwords` (v0.3) turns numbers, dates, times, amounts, percentages and phone/ID numbers in Bengali text into Bengali words, for text-to-speech. It has two layers:
+
+- **number functions**: `to_words`, `ordinal`, `year_words`, `digits_words` (and in Rust `number_words`, `date_day_words`);
+- a **verbalizer** that finds numbers in running text and replaces them, using ten named verbalizers that can be disabled one by one, and an `explain` mode listing every replacement.
+
+Locales `bn-BD` (default) and `bn-IN` differ in conventions (লাখ/লক্ষ, বিশ/কুড়ি, ₹ as রুপি/টাকা, clock-hour forms). Output is NFC (য় ড় ঢ় written as base letter + nukta); run [`normalize`](../normalize/) afterwards if you need the composed letters.
+
+## Numbers
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.numwords import digits_words, ordinal, to_words, year_words
+
+    to_words(12345678)                  # 'এক কোটি তেইশ লাখ পঁয়তাল্লিশ হাজার ছয়শো আটাত্তর'
+    to_words(150000, locale="bn-IN")    # 'এক লক্ষ পঞ্চাশ হাজার'
+    to_words(-5)                        # 'মাইনাস পাঁচ'
+    to_words("১,২৫,০০০.৫০")            # 'এক লাখ পঁচিশ হাজার দশমিক পাঁচ শূন্য'
+    to_words(3.14)                      # 'তিন দশমিক এক চার'
+    ordinal(11)                         # 'এগারোতম'
+    year_words(1971)                    # 'উনিশশো একাত্তর'
+    year_words(2025)                    # 'দুই হাজার পঁচিশ'
+    digits_words("+880 1712")           # 'প্লাস আট আট শূন্য এক সাত এক দুই'
+    ```
+
+    `to_words` accepts `int`, `float` or `str` (Bengali or ASCII digits, grouped or not). An invalid string raises `ValueError: invalid number: "abc"`.
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::numwords::{
+        date_day_words, digits_words, number_words, ordinal, to_words, year_words, Options,
+    };
+
+    let o = Options::default();
+    to_words(12_345_678, Locale::BnBd, &o);   // i128 -> "এক কোটি তেইশ লাখ পঁয়তাল্লিশ হাজার ছয়শো আটাত্তর"
+    to_words(150_000, Locale::BnIn, &o);      // "এক লক্ষ পঞ্চাশ হাজার"
+    number_words("১,২৫,০০০.৫০", Locale::BnBd, &o)?;  // Result<String>: "এক লাখ পঁচিশ হাজার দশমিক পাঁচ শূন্য"
+    ordinal(11, Locale::BnBd, &o);            // "এগারোতম"
+    year_words(1971, Locale::BnBd, &o);       // "উনিশশো একাত্তর"
+    date_day_words(21, Locale::BnBd, &o);     // Some("একুশে")
+    digits_words("+880 1712", Locale::BnBd);  // "প্লাস আট আট শূন্য এক সাত এক দুই"
+    ```
+  </TabItem>
+</Tabs>
+
+| function | notes |
+|---|---|
+| `to_words(n)` | Indian grouping: `<n>শো`, then হাজার (10³), লাখ/লক্ষ (10⁵), কোটি (10⁷). The crore count is read recursively, so every `i128` works: 10⁹ is একশো কোটি, 10¹⁴ is এক কোটি কোটি. Decimals: integer part, দশমিক, then each fraction digit. |
+| `ordinal(n)` | 1–10: প্রথম দ্বিতীয় তৃতীয় চতুর্থ পঞ্চম ষষ্ঠ সপ্তম অষ্টম নবম দশম; then cardinal + তম (এগারোতম, একুশতম); 0 is শূন্যতম. |
+| `year_words(y)` | 1100–1999 in hundreds (1971 উনিশশো একাত্তর); every other year as a cardinal (2025 দুই হাজার পঁচিশ). |
+| `date_day_words(d)` (Rust) | 1 পয়লা, 2 দোসরা, 3 তেসরা, 4 চৌঠা, 5–18 cardinal + ই (পাঁচই … আঠারোই), 19–31 cardinal + এ (উনিশে, বিশে, একুশে …). |
+| `digits_words(s)` | digit by digit; `+` is প্লাস, `0` is শূন্য. |
+
+### Number options
+
+| option | values | meaning |
+|---|---|---|
+| `lakh` | `"lakh"` / `"লাখ"`, `"lakkho"` / `"লক্ষ"` | word for 10⁵ (bn-BD default লাখ, bn-IN default লক্ষ) |
+| `twenty` | `"bish"` / `"বিশ"`, `"kuri"` / `"কুড়ি"` | word for 20 (bn-BD বিশ, bn-IN কুড়ি) |
+| `negative` | `"minus"` / `"মাইনাস"`, `"rin"` / `"ঋণ"` | word before negatives (default মাইনাস) |
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    to_words(20), to_words(20, locale="bn-IN"), to_words(20, twenty="kuri")
+    # ('বিশ', 'কুড়ি', 'কুড়ি')
+    to_words(150000, lakh="lakkho")     # 'এক লক্ষ পঞ্চাশ হাজার'
+    to_words(-5, negative="rin")        # 'ঋণ পাঁচ'
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::numwords::{LakhWord, Options, TwentyWord};
+
+    let mut o = Options::default();
+    o.lakh = Some(LakhWord::Lakkho);        // None = the locale's default
+    o.twenty = Some(TwentyWord::Kuri);
+    o.set_option("negative", "rin")?;       // or by string
+    ```
+  </TabItem>
+</Tabs>
+
+## Verbalize running text
+
+The text is scanned once. A *numeric chunk* is a run of digits (ASCII or Bengali) where `, . : / - –` may appear between two digits. Each chunk is read by the **first enabled verbalizer** that matches, in the order of the table below.
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.numwords import Verbalizer, verbalize
+
+    verbalize("২১শে ফেব্রুয়ারি সকাল ১০:৩০, টিকিট ৳১২.৫০, ১৯৭১ সালে")
+    # 'একুশে ফেব্রুয়ারি সকাল দশটা ত্রিশ মিনিট, টিকিট বারো টাকা পঞ্চাশ পয়সা, উনিশশো একাত্তর সালে'
+    verbalize("মোবাইল ০১৭১২-৩৪৫৬৭৮")        # 'মোবাইল শূন্য এক সাত এক দুই তিন চার পাঁচ ছয় সাত আট'
+    verbalize("₹1,200", locale="bn-IN")     # 'এক হাজার দুইশো টাকা'
+    verbalize("₹1,200")                     # 'এক হাজার দুইশো রুপি'
+
+    v = Verbalizer(time="colloquial", disable=["range"])   # build once, reuse
+    v.verbalize("10:30")                    # 'সাড়ে দশটা'
+    v.verbalize("১০-১২")                    # 'দশ-বারো'  (range verbalizer off)
+    verbalize("১০-১২")                      # 'দশ থেকে বারো'
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::numwords::{verbalize, Config, TimeStyle, Verbalizer};
+
+    verbalize("২১শে ফেব্রুয়ারি সকাল ১০:৩০, টিকিট ৳১২.৫০, ১৯৭১ সালে", Locale::BnBd);
+    // "একুশে ফেব্রুয়ারি সকাল দশটা ত্রিশ মিনিট, টিকিট বারো টাকা পঞ্চাশ পয়সা, উনিশশো একাত্তর সালে"
+
+    let mut config = Config::default();
+    config.time = TimeStyle::Colloquial;
+    config.disable("range")?;                 // by name
+    config.set_option("lakh", "lakkho")?;     // number options too
+    let v = Verbalizer::new(Locale::BnBd, config);
+    v.verbalize("10:30");                     // Cow<str>: "সাড়ে দশটা"
+    ```
+  </TabItem>
+</Tabs>
+
+### The ten verbalizers
+
+| id | reads | examples (bn-BD) |
+|---|---|---|
+| `ids` | phone numbers, NID, birth registration, Aadhaar, PAN, passport, EPIC (found by [`pii`](../pii/), any confidence), digit by digit; letters kept | `০১৭১২-৩৪৫৬৭৮` → শূন্য এক সাত এক দুই তিন চার পাঁচ ছয় সাত আট |
+| `date` | `DD/MM/YYYY`, `DD-MM-YY`, `DD.MM.YYYY`, `YYYY-MM-DD`; a day before a month name (Gregorian or Bengali calendar), with or without ১লা/২রা/৪ঠা/৫ই/২১শে; a year after a month name; `১০-১২ ডিসেম্বর` | `17/12/2026` → সতেরোই ডিসেম্বর দুই হাজার ছাব্বিশ; `২৫ বৈশাখ` → পঁচিশে বৈশাখ; `১লা বৈশাখ` → পয়লা বৈশাখ |
+| `time` | `h:mm`, `h:mm:ss`, optional am/pm (am, pm, a.m., p.m., এএম, পিএম, পূর্বাহ্ণ, অপরাহ্ণ); time ranges | `10:30` → দশটা ত্রিশ মিনিট; `2:30 pm` → দুপুর দুইটা ত্রিশ মিনিট; `14:05` → দুপুর দুইটা পাঁচ মিনিট |
+| `currency` | ৳ Tk BDT ₹ Rs INR $ US$ USD € EUR £ GBP before the amount; টাকা রুপি ডলার ইউরো পাউন্ড … after; 1–2 decimals as পয়সা/সেন্ট/পেনি; a scale word after (কোটি, million …) | `৳১২.৫০` → বারো টাকা পঞ্চাশ পয়সা; `৳৫ কোটি` → পাঁচ কোটি টাকা; `$1.5 billion` → এক দশমিক পাঁচ বিলিয়ন ডলার |
+| `percent` | `%` after a number or range | `১২.৫%` → বারো দশমিক পাঁচ শতাংশ |
+| `ordinal` | ম য় র্থ ষ্ঠ তম, st nd rd th glued to an integer | `২য়` → দ্বিতীয়; `১১তম` → এগারোতম; `21st` → একুশতম |
+| `year` | a 4-digit number before সাল, সন, খ্রিস্টাব্দ, খ্রিষ্টাব্দ, বঙ্গাব্দ, হিজরি, ইং (with endings) | `১৯৭১ সালে` → উনিশশো একাত্তর সালে |
+| `counter` | a classifier glued to an integer: টা টি টে টো খানা খানি গুলো গুলি জন গাছা | `৫টা` → পাঁচটা; `৩জন` → তিনজন |
+| `range` | `a-b` with a < b, no leading zeros, b at most one digit longer than a (or `YYYY-YY`) | `১০-১২` → দশ থেকে বারো; `২০২৫-২৬` → দুই হাজার পঁচিশ থেকে ছাব্বিশ; `৩-১` stays তিন-এক |
+| `number` | everything else: integers with Indian or Western grouping, decimals, negatives; integers with a leading 0 or more than 10 digits digit by digit | `১,০০,০০০` → এক লাখ; `-৫` → মাইনাস পাঁচ; `০০৭` → শূন্য শূন্য সাত |
+
+Times get a period word (সকাল, দুপুর, বিকেল, সন্ধ্যা, রাত, ভোর) when am/pm is given or the hour is 0 or 13 and above, unless one already precedes the time: 0–3 রাত, 4–5 ভোর, 6–11 সকাল, 12–14 দুপুর, 15–17 বিকেল, 18–19 সন্ধ্যা, 20–23 রাত.
+
+### Verbalizer options
+
+| option | values | meaning |
+|---|---|---|
+| `lakh`, `twenty`, `negative` | as above | number words |
+| `time` | `"minutes"` (default), `"colloquial"` | `10:30` → দশটা ত্রিশ মিনিট vs সাড়ে দশটা. Colloquial: `:15` সোয়া, `:30` সাড়ে (1:30 দেড়টা, 2:30 আড়াইটা), `:45` পৌনে + next hour |
+| `rupee` | `"taka"` / `"টাকা"`, `"rupi"` / `"রুপি"` | the word for ₹ / Rs / INR (bn-BD default রুপি, bn-IN default টাকা). ৳ / Tk / BDT is always টাকা |
+| `disable` | list of the ids above | a disabled verbalizer falls through to the next |
+
+### What is left unchanged on purpose
+
+- Digits glued to ASCII letters or `_` (`MP3`, `H2O`, `5G`, `v1.2`): codes, not numbers. Currency codes and `st/nd/rd/th`, `am/pm` are the exceptions (`Tk500`, `21st`).
+- E-mail addresses, and a number that runs into one.
+- Digits of other scripts (Devanagari etc.).
+- A bare 4-digit number is a cardinal (`১৯৭১` → এক হাজার নয়শো একাত্তর); only সাল or a month name makes it a year.
+
+## Explain
+
+`explain(text)` lists every replacement with the verbalizer that made it and its span. `verbalizers()` lists the active verbalizers with descriptions.
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    for r in v.explain("দাম ৳৫০, ছাড় ১০%"):
+        print(r.verbalizer, r.text, "->", r.spoken, r.start, r.end)
+    # currency ৳৫০ -> পঞ্চাশ টাকা 4 7
+    # percent ১০% -> দশ শতাংশ 14 17
+
+    v.verbalizers()[:2]   # [('ids', 'Reads phone numbers ...'), ('date', 'Reads dates ...')]
+    ```
+
+    `Replacement` has `verbalizer`, `start`, `end` (code points), `byte_start`, `byte_end`, `text` and `spoken`.
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    for r in v.explain("দাম ৳৫০, ছাড় ১০%") {
+        println!("{} {} -> {}", r.verbalizer, r.text, r.spoken);
+    }
+    // currency ৳৫০ -> পঞ্চাশ টাকা
+    // percent ১০% -> দশ শতাংশ
+
+    v.verbalizers();   // Vec<(VerbalizerId, &'static str)>
+    ```
+
+    `Replacement` has `verbalizer`, `start`/`end` (bytes), `char_start`/`char_end`, `text` and `spoken`. `VerbalizerId::ALL` lists the ids in order.
+  </TabItem>
+</Tabs>
+
+## BD vs IN
+
+| | bn-BD | bn-IN | option |
+|---|---|---|---|
+| 10⁵ | লাখ | লক্ষ | `lakh` |
+| 20 | বিশ | কুড়ি | `twenty` |
+| 14, 52 | চৌদ্দ, বায়ান্ন | চোদ্দো, বাহান্ন | none |
+| ₹ / Rs / INR | রুপি | টাকা | `rupee` |
+| clock hours | একটা দুইটা তিনটা চারটা … ছয়টা … নয়টা | একটা দুটো তিনটে চারটে … ছটা … নটা | none |
+| `২টা` / `২টো` / `২টি` | দুইটা / দুটো / দুটি | দুটো / দুটো / দুটি | none |
+| ৳, Tk, BDT | টাকা | টাকা | none |
+
+The date day 20 is বিশে in both locales.
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    for loc in ("bn-BD", "bn-IN"):
+        print(loc, verbalize("2:00 6:00", locale=loc))
+    # bn-BD দুইটা ছয়টা
+    # bn-IN দুটো ছটা
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    verbalize("2:00 6:00", Locale::BnBd);   // "দুইটা ছয়টা"
+    verbalize("2:00 6:00", Locale::BnIn);   // "দুটো ছটা"
+    ```
+  </TabItem>
+</Tabs>
+
+## Batch
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.numwords import verbalize_batch
+
+    verbalize_batch(["১০ টাকা", "২০%"])        # ['দশ টাকা', 'বিশ শতাংশ']
+    verbalize_batch(texts, locale="bn-IN", threads=4)
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    v.verbalize_batch(&["১০ টাকা", "২০%"]);    // Vec<String>
+    ```
+  </TabItem>
+</Tabs>
+
+Rust (single thread) verbalizes about 108 MB/s of Bengali text, about 620 MB/s with `verbalize_batch` on 12 threads.
+
+## Where the words come from
+
+Number words come from Unicode CLDR (`bn.xml` spell-out rules), cross-checked against Wiktionary, with documented overrides (14, 20, 52, 88, large powers, negative). Every difference, and the open questions (20 in bn-IN, negative word, bare 4-digit numbers, time default, phone reading, দুইশো in bn-IN), are in [`docs/numwords.md`](https://github.com/Iamsdt/banglakit/blob/main/docs/numwords.md). CLDR is covered by the Unicode License v3; see [License](../../project/license/).

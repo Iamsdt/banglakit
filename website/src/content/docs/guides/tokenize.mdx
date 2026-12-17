@@ -1,0 +1,241 @@
+---
+title: Tokenize
+description: Dari-aware sentence splitting and word tokenization for Bengali, with token kinds and offsets.
+sidebar:
+  order: 4
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+`tokenize` (v0.4) splits Bengali text into **sentences** (dari `।` aware, abbreviation aware) and **word tokens** with a kind and offsets. It is two hand-written single-pass scanners: no regular expressions and no external data. Every decision is a named rule you can switch on or off.
+
+## Sentences and words
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.tokenize import sentences, tokens, words
+
+    sentences("ডা. মো. রহিম এলেন। তিনি বললেন, “আমি ভালো আছি।” আপনি?")
+    # ['ডা. মো. রহিম এলেন।', 'তিনি বললেন, “আমি ভালো আছি।”', 'আপনি?']
+
+    words("দাম ১,২৫,০০০.৫০ টাকা, দেখুন https://a.com।")
+    # ['দাম', '১,২৫,০০০.৫০', 'টাকা', ',', 'দেখুন', 'https://a.com', '।']
+
+    [(t.text, t.kind, t.start, t.end) for t in tokens("ভালো 👍🏽")]
+    # [('ভালো', 'word', 0, 4), ('👍🏽', 'emoji', 5, 7)]
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::core::Locale;
+    use banglakit::tokenize::{Config, Tokenizer};
+
+    let t = Tokenizer::new(Locale::BnBd, Config::default());
+
+    let s: Vec<&str> = t
+        .sentences("ডা. মো. রহিম এলেন। তিনি বললেন, “আমি ভালো আছি।” আপনি?")
+        .iter()
+        .map(|s| s.text)
+        .collect();
+    // ["ডা. মো. রহিম এলেন।", "তিনি বললেন, “আমি ভালো আছি।”", "আপনি?"]
+
+    for k in t.words("ভালো 👍🏽 দাম ১,২৫,০০০.৫০") {
+        println!("{} {} {}..{}", k.text, k.kind, k.start, k.end);
+    }
+    // ভালো word 0..12
+    // 👍🏽 emoji 13..21
+    // দাম word 22..31
+    // ১,২৫,০০০.৫০ number 32..59
+    ```
+
+    Sentences are `Span<'a>` and words are `Token<'a>`: both zero-copy `&str` slices of the input with byte offsets (`start`/`end`) and char offsets (`char_start`/`char_end`). Free functions `banglakit::tokenize::{sentences, words}(text, locale, &config)` exist for one-offs.
+  </TabItem>
+</Tabs>
+
+Everything between sentences is whitespace and nothing is lost: `text == gap₀ + s₁ + gap₁ + … + sₙ + gapₙ`.
+
+## Sentence rules
+
+### What ends a sentence
+
+| rule | terminators |
+|---|---|
+| `dari` | `।` and `॥` (a verse number between dandas, `॥১॥`, stays with the sentence) |
+| `question` | `?` `!` `‼` `⁇` `⁈` `⁉` `؟` `？` `！` |
+| `period` | `.`, with the exceptions below |
+| `ellipsis` | `…`, any run of 2+ dots, spaced `. . .` |
+| `pipe` | ASCII `\|` when the previous non-space character is Bengali |
+
+A sentence ends after the whole **terminator run**: consecutive terminators (`?!`, `!!!`, `।।`) and closing quotes/brackets with `closing_quotes` (`।”`, `?)`, `!’`). `!`, `?` and dandas always end a sentence, even when glued (`ভালো আছি।তুমি?` gives two sentences), except inside a URL.
+
+### When `.` does not end a sentence
+
+`.` ends a sentence only when the end of the text, whitespace, a closer, a quote or another terminator follows. So `3.14`, `৩.১৪`, `a.com`, `এ.কে.এম` never split. Then:
+
+| rule | no split in |
+|---|---|
+| `abbreviations` | `ডা. রহিম`, `(সা.)`, `প্রা. লি.`, `Dr. Rahman`, `No. 5` |
+| `initials` | `এ. কে. ফজলুল হক`, `বি.এ. পাস`, `J. K. Rowling`, `5 p.m. on` |
+| `list_numbers` | `১. প্রথমে …`, `আছে: ১. জেন্ডার, ২. ঋণ` |
+| `lowercase_next` | `e.g. this` (next word starts with an ASCII lowercase letter) |
+| `urls` | `https://a.com/x?y=1.` (the URL is skipped whole; the trailing `.` is not part of it) |
+
+An *initial* is a word of one grapheme cluster with a letter (`এ`, `কে`, `J`) unless it is a common sentence-final particle (না তো কি কী যে সে গো রে হে তা নি ও বা ছি যা খা নে দে হাঁ হ্যাঁ). `মোঃ` and `ডাঃ` (visarga as abbreviation mark) need no rule: visarga belongs to the word.
+
+### Newlines
+
+Option `newlines`:
+
+- `"paragraph"` (default): only a blank line ends a sentence; a single line break is like a space.
+- `"line"`: every line break ends a sentence.
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    sentences("আমি। তুমি\nসে\n\nওরা")                    # ['আমি।', 'তুমি\nসে', 'ওরা']
+    sentences("আমি। তুমি\nসে\n\nওরা", newlines="line")   # ['আমি।', 'তুমি', 'সে', 'ওরা']
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    config.set_option("newlines", "line")?;   // or config.newlines = NewlineMode::Line
+    ```
+  </TabItem>
+</Tabs>
+
+## Abbreviations
+
+A built-in list of 119 entries (our own compilation from common Bengali news and official usage, checked against CC-100 Bengali), for both locales. Bengali entries match exactly; English entries match exactly or in all capitals (`DR.`), so the word `no.` still ends a sentence while `No. 5` does not. Add your own; one trailing dot is ignored.
+
+| group | entries (without the dot) |
+|---|---|
+| titles, name parts | ডা ড প্রফে প্রফ প্রো অধ্যা অধ্য মো মোহা মু মুহা মোসা মোছা মি সৈ ইঞ্জি ইঞ্জ অ্যাড অ্যাডভ এড ব্যারি |
+| honorifics | সা রা আ রহ |
+| ranks | লে লেফ মে মেজ জে জেনা ক্যা ক্যাপ্ট কর্নে ব্রি ব্রিগে কমা স্কো অব |
+| companies | লি প্রা কোং কো |
+| dates, references | খ্রি খ্রিস্টা খ্রিষ্টা খৃ খৃষ্টা বঙ্গা হি ইং বাং তাং পৃ সং অনু দ্র নং ক্র সম্পা পূ |
+| units | গ্রা (সে.মি. / কি.মি. work through the glued rule) |
+| Latin letter names | এফ এইচ এম এন কিউ ডব্লিউ এক্স জেড |
+| English | Mr Mrs Ms Dr Prof Sr Jr St Mt vs etc al Inc Ltd Co Corp No Nos Vol pp Fig Jan … Dec Dept Govt Gen Col Lt Capt Maj Sgt Rev Hon Adv Engr approx Md Mst Mohd |
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.tokenize import Tokenizer, abbreviations
+
+    abbreviations()[:8]      # ['ডা', 'ড', 'প্রফে', 'প্রফ', 'প্রো', 'অধ্যা', 'অধ্য', 'মো']
+    len(abbreviations())     # 119
+    t = Tokenizer(abbreviations=["সহ"])   # added to the built-in list
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    use banglakit::tokenize::abbreviations;
+
+    abbreviations(Locale::BnBd);              // &'static [&'static str], 119 entries
+    config.abbreviations.push("সহ".to_owned()); // "সহ" or "সহ." both work
+    ```
+  </TabItem>
+</Tabs>
+
+## Word tokens
+
+Whitespace separates tokens and is never part of one.
+
+| kind | what |
+|---|---|
+| `word` | letters of any script with their combining signs (vowel signs, hasanta, nukta, chandrabindu, visarga), ZWJ/ZWNJ after a letter (`র‍্যাব`, `ক্‌ষ`), digits glued to letters (`১০টি`, `২য়`, `MP3`), an abbreviation with its dot (`ডা.`) |
+| `number` | digits only (Bengali, ASCII, any script), with `,` / `.` between digits (`১,২৫,০০০.৫০`, `3.14`) |
+| `punct` | one punctuation character (dandas, quotes, dashes, `…`, CJK and full-width punctuation), or a run of `.` |
+| `url` | `http://`, `https://`, `ftp://` or `www.` + URL characters; ends at whitespace, Bengali letters, dandas, `< > "`; trailing `. , ; : ! ? '` and unmatched `)` `]` excluded |
+| `email` | ASCII `local@domain.tld` |
+| `emoji` | one emoji sequence (skin tone, ZWJ join, flag pair, keycap, VS16); text-default pictographs alone (`©`, `❤`) are `symbol` |
+| `symbol` | anything else visible (`৳ ₹ $ + = © °`) |
+| `other` | controls, invisible format characters on their own (ZWSP, stray ZWJ, BOM), private use |
+
+### Word rules
+
+| rule | default | effect |
+|---|---|---|
+| `numbers` | on | `,` / `.` between two digits stay inside the token |
+| `urls`, `emails`, `emoji` | on | one token each (off: split like other text; emoji become `symbol`) |
+| `apostrophes` | on | `'` / `’` between two letters stay inside (`don't`, `দু’জন`) |
+| `hyphenated` | **off** | `-` between two letters stays inside (`খেলা-ধুলা`) |
+| `split_scripts` | on | a word breaks where Bengali letters meet ASCII letters (`ফেসবুকFacebook`) |
+| `abbreviations` | on | a listed abbreviation keeps its dot |
+| option `punct` | `True` | `False` drops `punct` tokens |
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    words("খেলা-ধুলা")                          # ['খেলা', '-', 'ধুলা']
+    words("খেলা-ধুলা", enable=["hyphenated"])  # ['খেলা-ধুলা']
+    words("ফেসবুকFacebook")                     # ['ফেসবুক', 'Facebook']
+    words("ফেসবুকFacebook", disable=["split_scripts"])  # ['ফেসবুকFacebook']
+    sentences("আমি... তুমি।")                    # ['আমি...', 'তুমি।']
+    sentences("আমি... তুমি।", disable=["ellipsis"])      # ['আমি... তুমি।']
+    words("দাম ৳১,২৫০।", punct=False)           # ['দাম', '৳', '১,২৫০']
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    config.enable("hyphenated")?;
+    config.disable("ellipsis")?;
+    config.punct = false;
+    // enable/disable take rule ids; Error::UnknownRule for an unknown id.
+    // config.is_enabled(RuleId::Hyphenated), config.set_rule(RuleId::Hyphenated, true)
+
+    let t = Tokenizer::new(Locale::BnBd, config);
+    let w: Vec<&str> = t.words("খেলা-ধুলা, আমি।").iter().map(|t| t.text).collect();
+    // ["খেলা-ধুলা", "আমি"]
+    ```
+  </TabItem>
+</Tabs>
+
+Rule ids (also in `Tokenizer.rules()` / `RuleId::ALL`): `dari`, `question`, `period`, `ellipsis`, `pipe`, `closing_quotes`, `abbreviations`, `initials`, `list_numbers`, `lowercase_next`, `urls`, `emails`, `numbers`, `emoji`, `apostrophes`, `hyphenated`, `split_scripts`. `enable=` and `disable=` take any of them.
+
+## Reusable tokenizer and batch
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    t = Tokenizer(newlines="line", punct=False, disable=["ellipsis"], abbreviations=["সহ"])
+    t.words("আমি, তুমি।")            # ['আমি', 'তুমি']
+    t.rules()[:1]                    # [('dari', 'Ends a sentence at the dari ...')]
+
+    t.sentences_batch(texts)         # all cores; also words_batch, tokens_batch
+    from banglakit.tokenize import sentences_batch
+    sentences_batch(["এক। দুই।", "তিন?"])   # [['এক।', 'দুই।'], ['তিন?']]
+    ```
+
+    `Token` has `text`, `kind`, `start`, `end` (code points), `byte_start`, `byte_end`.
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    let t = Tokenizer::new(Locale::BnBd, config);
+    t.rules();                               // Vec<(RuleId, &'static str)>
+    let s = t.sentences_batch(&texts);       // Vec<Vec<Span>>, parallel for large batches
+    let w = t.words_batch(&texts);           // Vec<Vec<Token>>
+    ```
+  </TabItem>
+</Tabs>
+
+## Invariants
+
+These are property-tested: sentences are non-empty, start and end with non-whitespace, in order, non-overlapping, with only whitespace between them; word tokens are in order, non-overlapping, contain no whitespace and slice the input at their offsets; batch output equals mapping the single-text function; `bn-BD` equals `bn-IN` today.
+
+## Why not UAX #29
+
+Unicode's sentence rules decide `.` by the case of the next letter (Bengali has none) and know no abbreviations; its word rules split URLs and e-mail addresses into pieces and do not keep an abbreviation's dot. A hand-written pass gives Bengali-specific rules and is faster. Grapheme clusters (for emoji and initials) do come from `unicode-segmentation` (UAX #29).
+
+## Throughput
+
+Rust, one call per line, on the first 20 MB of CC-100 Bengali: `sentences` about 450 MB/s and `words` about 250 MB/s on one thread (about 1,900 / 750 MB/s with the batch functions on 12 threads). From Python, `sentences` runs at about 130 MB/s and `words` at 70 MB/s.
+
+## Open questions
+
+- Ellipsis ends a sentence by default; many writers use `...` as a pause (`disable=["ellipsis"]`).
+- `hyphenated` is off, like most tokenizers.
+- `.` glued to a following letter never splits (`ভালো.আমি` stays one sentence).
+- One abbreviation list for both locales.

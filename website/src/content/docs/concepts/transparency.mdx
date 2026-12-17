@@ -1,0 +1,85 @@
+---
+title: Transparency
+description: No black box. Every rule is named, documented, switchable and explainable.
+sidebar:
+  order: 3
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+banglakit is built so you can see what it did and why.
+
+## 1. Every rule has a name and a description
+
+Each cleanup step, detector, verbalizer and tokenizer decision is a named unit with a stable `snake_case` id and a one-sentence description. You can list them at runtime:
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    from banglakit.normalize import Normalizer
+    from banglakit.pii import Scanner
+    from banglakit.numwords import Verbalizer
+    from banglakit.tokenize import Tokenizer
+
+    Normalizer().rules()      # [('form', 'Applies Unicode normalization ...'), ('khanda_ta', ...), ...]
+    Scanner().detectors()     # [('bd_nid', 'Bangladesh national ID number: ...'), ...]
+    Verbalizer().verbalizers()# [('ids', 'Reads phone numbers ...'), ('date', ...), ...]
+    Tokenizer().rules()       # [('dari', 'Ends a sentence at the dari ...'), ...]
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    Normalizer::new(locale, config).rules();   // Vec<(RuleId, &'static str)>
+    Scanner::new(locale, config).detectors();  // Vec<(PiiKind, &'static str)>
+    Verbalizer::new(locale, config).verbalizers();
+    Tokenizer::new(locale, config).rules();
+    RuleId::ALL; VerbalizerId::ALL;            // every id, in order
+    ```
+  </TabItem>
+</Tabs>
+
+The rule catalog with reasoning, code points, examples and Unicode sources is in [`docs/rules.md`](https://github.com/Iamsdt/banglakit/blob/main/docs/rules.md).
+
+## 2. Every rule can be switched off
+
+`disable=["zero_width"]` skips a rule. Options like `digits`, `urls` and `punctuation` tune what a rule does. The rule order is fixed and listed.
+
+## 3. Explain mode
+
+Instead of silent magic, ask what happened:
+
+| module | call | returns |
+|---|---|---|
+| normalize | `Normalizer.explain(text)` | the rules that actually changed the text, with before and after text |
+| numwords | `Verbalizer.explain(text)` | every replacement: verbalizer, span, original, spoken form |
+| translit | `Transliterator.explain(text)` | every segment: kind, original, output |
+| pii | `scan(text)` | every detection: kind, confidence, span, text |
+
+<Tabs syncKey="lang">
+  <TabItem label="Python">
+    ```python
+    n = Normalizer(urls="token:<URL>")
+    for step in n.explain("বাংলা​  ভাষা https://a.com ।"):
+        print(step.rule, repr(step.before), "->", repr(step.after))
+    # zero_width ...
+    # url ...
+    # punctuation ...
+    # whitespace ...
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust
+    for step in n.explain("বাংলা\u{200B}  ভাষা https://a.com ।") {
+        println!("{} {:?} -> {:?}", step.rule, step.before, step.after);
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+## 4. Documented differences
+
+Where banglakit differs from another normalizer, the difference is listed and categorized (intentional design, their bug, our bug, out of scope), and a test fails if a difference is not documented. See [Parity and differences](../../project/differences/).
+
+## 5. Open questions are written down
+
+Where a convention was chosen without a source that settles it (negative word, time default, 20 in bn-IN, ellipsis, hyphenated words), the guide for that module says so, and the choice is an option wherever possible.
