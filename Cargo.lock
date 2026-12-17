@@ -23,6 +23,10 @@ version = "0.0.1"
 dependencies = [
  "banglakit-core",
  "banglakit-normalize",
+ "banglakit-numwords",
+ "banglakit-pii",
+ "banglakit-tokenize",
+ "banglakit-translit",
 ]
 
 [[package]]
@@ -45,12 +49,57 @@ dependencies = [
 ]
 
 [[package]]
+name = "banglakit-numwords"
+version = "0.0.1"
+dependencies = [
+ "banglakit-core",
+ "banglakit-pii",
+ "proptest",
+ "rayon",
+]
+
+[[package]]
+name = "banglakit-pii"
+version = "0.0.1"
+dependencies = [
+ "banglakit-core",
+ "proptest",
+ "rayon",
+ "regex",
+]
+
+[[package]]
 name = "banglakit-py"
 version = "0.0.1"
 dependencies = [
  "banglakit-core",
  "banglakit-normalize",
+ "banglakit-numwords",
+ "banglakit-pii",
+ "banglakit-tokenize",
+ "banglakit-translit",
  "pyo3",
+ "rayon",
+]
+
+[[package]]
+name = "banglakit-tokenize"
+version = "0.0.1"
+dependencies = [
+ "banglakit-core",
+ "proptest",
+ "rayon",
+ "unicode-normalization",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "banglakit-translit"
+version = "0.0.1"
+dependencies = [
+ "banglakit-core",
+ "okkhor",
+ "proptest",
  "rayon",
 ]
 
@@ -189,6 +238,12 @@ checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
 dependencies = [
  "autocfg",
 ]
+
+[[package]]
+name = "okkhor"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5a98d3aad61053bfbb057eab54e9261b51c8bb42a94a17757ed0962b8247598d"
 
 [[package]]
 name = "once_cell"

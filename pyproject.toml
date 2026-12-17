@@ -1,5 +1,5 @@
 [build-system]
-requires = ["maturin>=1.7,<2.0"]
+requires = ["maturin>=1.9.4,<2.0"]
 build-backend = "maturin"
 
 [project]
@@ -9,7 +9,7 @@ description = "Bengali (Bangla) text toolkit: Rust core with a Python API"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE"]
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Developers",
@@ -20,9 +20,15 @@ classifiers = [
     "Topic :: Text Processing :: Linguistic",
     "Typing :: Typed",
 ]
+keywords = ["bengali", "bangla", "nlp", "normalization", "tokenizer", "transliteration", "pii"]
+
+[project.urls]
+Homepage = "https://github.com/Iamsdt/banglakit"
+Repository = "https://github.com/Iamsdt/banglakit"
+Issues = "https://github.com/Iamsdt/banglakit/issues"
 
 [dependency-groups]
-dev = ["maturin>=1.7,<2.0", "pytest>=8"]
+dev = ["maturin>=1.9.4,<2.0", "pytest>=8"]
 
 [tool.maturin]
 manifest-path = "crates/banglakit-py/Cargo.toml"
@@ -31,3 +37,4 @@ module-name = "banglakit._banglakit"
 
 [tool.pytest.ini_options]
 testpaths = ["tests/python"]
+markers = ["rules: needs real normalization rules", "parity: needs bench/.venv reference libs"]

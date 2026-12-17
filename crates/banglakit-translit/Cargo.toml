@@ -1,0 +1,21 @@
+[package]
+name = "banglakit-translit"
+description = "Avro phonetic transliteration (romanized Bengali to Bengali script) for banglakit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["bengali", "bangla", "avro", "transliteration", "phonetic"]
+categories = ["text-processing", "localization"]
+
+[dependencies]
+banglakit-core.workspace = true
+okkhor = { version = "0.10", default-features = false }
+rayon.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

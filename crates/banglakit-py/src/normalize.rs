@@ -2,9 +2,12 @@
 //! GIL release only. Option strings are parsed by the Rust crate.
 
 use banglakit_normalize as bn;
-use pyo3::exceptions::{PyRuntimeError, PyValueError};
+use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyString};
+use std::borrow::Cow;
+
+use crate::batch::{map_items, parse_threads, pool_for, type_name};
 
 /// Option names accepted as keyword arguments (the `**options` of `clean`).
 const OPTION_NAMES: [&str; 9] = [
@@ -18,6 +21,23 @@ const OPTION_NAMES: [&str; 9] = [
     "collapse_whitespace",
     "disable",
 ];
+
+/// Extracts option `name`, naming it in the `TypeError` on a wrong type.
+fn option<'py, T: FromPyObjectOwned<'py>>(
+    name: &str,
+    value: &Bound<'py, PyAny>,
+    expected: &str,
+) -> PyResult<Option<T>> {
+    if value.is_none() {
+        return Ok(None);
+    }
+    value.extract().map(Some).map_err(|_| {
+        PyTypeError::new_err(format!(
+            "option '{name}': expected {expected}, got {}",
+            type_name(value)
+        ))
+    })
+}
 
 fn value_error(e: &bn::Error) -> PyErr {
     PyValueError::new_err(e.to_string())
@@ -38,7 +58,7 @@ struct Options {
 }
 
 impl Options {
-    /// Reads `**options`. Unknown names raise `ValueError`; wrong value types raise `TypeError`.
+    /// Reads `**options`. Unknown names and wrong value types raise `TypeError`.
     fn from_kwargs(kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Self> {
         let mut o = Self::default();
         let Some(kwargs) = kwargs else {
@@ -47,22 +67,22 @@ impl Options {
         for (key, value) in kwargs.iter() {
             let key: String = key.extract()?;
             match key.as_str() {
-                "form" => o.form = value.extract()?,
-                "nukta" => o.nukta = value.extract()?,
-                "digits" => o.digits = value.extract()?,
-                "emails" => o.emails = value.extract()?,
-                "urls" => o.urls = value.extract()?,
-                "emoji" => o.emoji = value.extract()?,
-                "punctuation" => o.punctuation = value.extract()?,
-                "collapse_whitespace" => o.collapse_whitespace = value.extract()?,
+                "form" => o.form = option(&key, &value, "str")?,
+                "nukta" => o.nukta = option(&key, &value, "str")?,
+                "digits" => o.digits = option(&key, &value, "str")?,
+                "emails" => o.emails = option(&key, &value, "str")?,
+                "urls" => o.urls = option(&key, &value, "str")?,
+                "emoji" => o.emoji = option(&key, &value, "str")?,
+                "punctuation" => o.punctuation = option(&key, &value, "str")?,
+                "collapse_whitespace" => {
+                    o.collapse_whitespace = option(&key, &value, "bool")?;
+                }
                 "disable" => {
-                    if !value.is_none() {
-                        o.disable = value.extract()?;
-                    }
+                    o.disable = option(&key, &value, "sequence of str")?.unwrap_or_default();
                 }
                 _ => {
-                    return Err(PyValueError::new_err(format!(
-                        "unknown option: {key:?} (expected one of: {})",
+                    return Err(PyTypeError::new_err(format!(
+                        "unexpected keyword argument {key:?} (expected one of: {})",
                         OPTION_NAMES.join(", ")
                     )));
                 }
@@ -110,8 +130,8 @@ fn clean_one<'py>(
 ) -> PyResult<Bound<'py, PyString>> {
     let s = text.to_cow()?;
     let out = py.detach(|| match n.clean(&s) {
-        std::borrow::Cow::Borrowed(_) => None,
-        std::borrow::Cow::Owned(changed) => Some(changed),
+        Cow::Borrowed(_) => None,
+        Cow::Owned(changed) => Some(changed),
     });
     match out {
         None if text.is_exact_instance_of::<PyString>() => Ok(text.clone()),
@@ -120,27 +140,37 @@ fn clean_one<'py>(
     }
 }
 
-/// Cleans a batch with the GIL released; `threads` picks a dedicated rayon pool size.
-fn clean_many(
-    py: Python<'_>,
+/// Cleans a batch with the GIL released. Unchanged items come back as the
+/// input objects. `threads` picks a cached dedicated rayon pool size.
+fn clean_many<'py>(
+    py: Python<'py>,
     n: &bn::Normalizer,
-    texts: &[String],
-    threads: Option<isize>,
-) -> PyResult<Vec<String>> {
-    let Some(threads) = threads else {
-        return Ok(py.detach(|| n.clean_batch(texts)));
+    texts: &[Bound<'py, PyString>],
+    threads: Option<&Bound<'py, PyAny>>,
+) -> PyResult<Vec<Bound<'py, PyString>>> {
+    let threads = parse_threads(threads)?;
+    // Only borrowed `&str` data crosses into `detach`; no Python object does.
+    let cows = texts
+        .iter()
+        .map(Bound::to_cow)
+        .collect::<PyResult<Vec<_>>>()?;
+    let one = |t: &Cow<'_, str>| match n.clean(t) {
+        Cow::Borrowed(_) => None,
+        Cow::Owned(changed) => Some(changed),
     };
-    let threads = usize::try_from(threads)
-        .ok()
-        .filter(|&t| t > 0)
-        .ok_or_else(|| PyValueError::new_err(format!("threads must be >= 1, got {threads}")))?;
-    py.detach(|| {
-        rayon::ThreadPoolBuilder::new()
-            .num_threads(threads)
-            .build()
-            .map(|pool| pool.install(|| n.clean_batch(texts)))
-    })
-    .map_err(|e| PyRuntimeError::new_err(format!("cannot start thread pool: {e}")))
+    let pool = pool_for(threads, cows.len())?;
+    let cleaned: Vec<Option<String>> =
+        py.detach(|| map_items(&cows, threads, pool.as_deref(), one));
+    Ok(texts
+        .iter()
+        .zip(&cows)
+        .zip(cleaned)
+        .map(|((text, original), changed)| match changed {
+            Some(c) => PyString::new(py, &c),
+            None if text.is_exact_instance_of::<PyString>() => text.clone(),
+            None => PyString::new(py, original),
+        })
+        .collect())
 }
 
 /// One step reported by `Normalizer.explain`: a rule that changed the text.
@@ -245,13 +275,13 @@ impl PyNormalizer {
         clippy::needless_pass_by_value,
         reason = "PyO3 extracts arguments as owned values"
     )]
-    fn clean_batch(
+    fn clean_batch<'py>(
         &self,
-        py: Python<'_>,
-        texts: Vec<String>,
-        threads: Option<isize>,
-    ) -> PyResult<Vec<String>> {
-        clean_many(py, &self.inner, &texts, threads)
+        py: Python<'py>,
+        texts: Vec<Bound<'py, PyString>>,
+        threads: Option<Bound<'py, PyAny>>,
+    ) -> PyResult<Vec<Bound<'py, PyString>>> {
+        clean_many(py, &self.inner, &texts, threads.as_ref())
     }
 
     /// Lists each rule that changed `text`, in pipeline order.
@@ -317,23 +347,28 @@ fn clean<'py>(
     reason = "PyO3 extracts arguments as owned values"
 )]
 #[pyo3(signature = (texts, *, locale = "bn-BD", profile = "standard", threads = None, **options))]
-fn clean_batch(
-    py: Python<'_>,
-    texts: Vec<String>,
+fn clean_batch<'py>(
+    py: Python<'py>,
+    texts: Vec<Bound<'py, PyString>>,
     locale: &str,
     profile: &str,
-    threads: Option<isize>,
-    options: Option<&Bound<'_, PyDict>>,
-) -> PyResult<Vec<String>> {
+    threads: Option<Bound<'py, PyAny>>,
+    options: Option<&Bound<'py, PyDict>>,
+) -> PyResult<Vec<Bound<'py, PyString>>> {
     let n = Options::from_kwargs(options)?.build(locale, profile)?;
-    clean_many(py, &n, &texts, threads)
+    clean_many(py, &n, &texts, threads.as_ref())
 }
 
 /// Adds the `normalize` submodule's functions and classes.
 pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyNormalizer>()?;
     m.add_class::<PyChange>()?;
-    m.add_function(wrap_pyfunction!(clean, m)?)?;
-    m.add_function(wrap_pyfunction!(clean_batch, m)?)?;
+    for f in [
+        wrap_pyfunction!(clean, m)?,
+        wrap_pyfunction!(clean_batch, m)?,
+    ] {
+        f.setattr("__module__", "banglakit.normalize")?;
+        m.add_function(f)?;
+    }
     Ok(())
 }

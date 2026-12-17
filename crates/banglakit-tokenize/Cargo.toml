@@ -1,0 +1,22 @@
+[package]
+name = "banglakit-tokenize"
+description = "Bengali sentence and word tokenizer, dari (।) aware (banglakit)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["bengali", "bangla", "tokenizer", "nlp", "sentence"]
+categories = ["text-processing"]
+
+[dependencies]
+banglakit-core.workspace = true
+rayon.workspace = true
+unicode-normalization.workspace = true
+unicode-segmentation.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

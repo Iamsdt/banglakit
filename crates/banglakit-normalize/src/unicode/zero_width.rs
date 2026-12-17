@@ -6,9 +6,11 @@ use unicode_normalization::char::is_combining_mark;
 
 use crate::chars::{
     ZWJ, ZWNJ, is_bengali_extended, is_bengali_letter_or_sign, is_emoji_modifier, is_emoji_part,
-    is_emoji_start, is_variation_selector,
+    is_extended_pictographic, is_variation_selector,
 };
+use crate::config::Form;
 use crate::rule::{Context, Rule, RuleId};
+use crate::unicode::FormRule;
 
 /// Invisible characters that are always deleted: ZERO WIDTH SPACE, ZERO WIDTH
 /// NO-BREAK SPACE (BOM), WORD JOINER, SOFT HYPHEN.
@@ -58,13 +60,16 @@ fn keeps(joiner: char, before: &[char], next: Option<char>) -> bool {
         return true;
     }
     // (b) emoji ZWJ sequence: skip VS16 / skin tone / tags back to the base.
+    // Both sides must be Extended_Pictographic, exactly as UAX #29 GB11 joins
+    // them, so the ZWJ ends up inside the cluster the emoji rule replaces.
+    // Regional indicators (flags) never join a ZWJ sequence.
     joiner == ZWJ
-        && is_emoji_start(next)
+        && is_extended_pictographic(next)
         && before
             .iter()
             .rev()
             .find(|&&c| !is_emoji_trailer(c))
-            .is_some_and(|&c| is_emoji_start(c))
+            .is_some_and(|&c| is_extended_pictographic(c))
 }
 
 /// Removes zero-width space, BOM, word joiner and soft hyphen, and drops ZWJ/ZWNJ unless they join Bengali letters or an emoji sequence or follow a letter of another script.
@@ -87,7 +92,7 @@ impl Rule for ZeroWidthRule {
         "Removes zero-width space, BOM, word joiner and soft hyphen, and drops ZWJ/ZWNJ unless they join Bengali letters or an emoji sequence or follow a letter of another script."
     }
 
-    fn apply<'a>(&self, text: &'a str, _ctx: &Context) -> Cow<'a, str> {
+    fn apply<'a>(&self, text: &'a str, ctx: &Context) -> Cow<'a, str> {
         if !has_candidate(text) {
             return Cow::Borrowed(text);
         }
@@ -127,11 +132,30 @@ impl Rule for ZeroWidthRule {
             }
             i = end;
         }
-        if changed {
-            Cow::Owned(out.into_iter().collect())
-        } else {
-            Cow::Borrowed(text)
+        if !changed {
+            return Cow::Borrowed(text);
         }
+        let out: String = out.into_iter().collect();
+        Cow::Owned(keep_nfc(text, out, *ctx))
+    }
+}
+
+/// Deleting an invisible char can join two runs of combining marks, or a base
+/// and a mark, that NFC would reorder or compose (`"\u{09CD}\u{200D}\u{093C}"`
+/// becomes `"\u{09CD}\u{093C}"`, whose NFC is `"\u{093C}\u{09CD}"`). Then a
+/// second `clean` (Form runs first) would change the text again. So if the input
+/// was in NFC (as Form leaves it, nukta letters aside), the output is put back
+/// into NFC; only the joins can differ. Text that was not NFC (Form disabled)
+/// is left as it is. NFKC input stays NFKC: composing NFKC pieces never creates
+/// a compatibility character.
+fn keep_nfc(input: &str, out: String, ctx: Context) -> String {
+    let nfc = FormRule::new(Form::Nfc);
+    if matches!(nfc.apply(input, &ctx), Cow::Owned(_)) {
+        return out;
+    }
+    match nfc.apply(&out, &ctx) {
+        Cow::Owned(fixed) => fixed,
+        Cow::Borrowed(_) => out,
     }
 }
 
@@ -238,6 +262,17 @@ mod tests {
     }
 
     #[test]
+    fn deleting_a_joiner_keeps_nfc_text_nfc() {
+        // Regression (proptest): hasanta (ccc 9) + ZWJ + Devanagari nukta (ccc 7).
+        // Without the ZWJ the marks must be in canonical order, or Form reorders
+        // them on a second pass.
+        check("\u{09CD}\u{200D}\u{093C}", "\u{093C}\u{09CD}");
+        check("e\u{200B}\u{0301}", "\u{00E9}");
+        // Non-NFC input (Form disabled): only the invisible goes.
+        check("e\u{0301}\u{200B}x", "e\u{0301}x");
+    }
+
+    #[test]
     fn removes_joiner_after_bengali_digit() {
         // Regression (proptest): kept after ০, Digits made it 0, then a second
         // pass removed it.
@@ -327,6 +362,21 @@ mod tests {
         unchanged("\u{1F469}\u{1F3FD}\u{200D}\u{1F4BB}"); // 👩🏽‍💻
         unchanged("\u{1F3F3}\u{FE0F}\u{200D}\u{26A7}\u{FE0F}"); // 🏳️‍⚧️
         unchanged("আমি \u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467} ভালো");
+    }
+
+    #[test]
+    fn removes_zwj_next_to_a_flag() {
+        // Regression (proptest): "©\u{200D}🇧🇩" kept the ZWJ (RI counted as emoji),
+        // but grapheme rules do not join it, so Emoji replaced only the flag and a
+        // second pass removed the ZWJ.
+        check(
+            "\u{00A9}\u{200D}\u{1F1E7}\u{1F1E9}",
+            "\u{00A9}\u{1F1E7}\u{1F1E9}",
+        );
+        check(
+            "\u{1F1E7}\u{1F1E9}\u{200D}\u{1F44D}",
+            "\u{1F1E7}\u{1F1E9}\u{1F44D}",
+        );
     }
 
     #[test]

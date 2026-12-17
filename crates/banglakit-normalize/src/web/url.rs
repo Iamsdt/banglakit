@@ -22,7 +22,9 @@ use std::sync::LazyLock;
 /// once Emoji has replaced the char before.
 static URL: LazyLock<Regex> = LazyLock::new(|| {
     const STOP: &str = r#"\s\x{0964}\x{0965}\x{0980}-\x{09E5}\x{09F0}-\x{09FF}<>"\x{201A}-\x{201F}\x{00AB}\x{00BB}"#;
-    let pattern = format!(r"(?i)(?-u:\b)(?:https?://|www\.)(?:[^{STOP}]*[^{STOP}.,;:!?)\]'\x{{2018}}\x{{2019}}])");
+    let pattern = format!(
+        r"(?i)(?-u:\b)(?:https?://|www\.)(?:[^{STOP}]*[^{STOP}.,;:!?)\]'\x{{2018}}\x{{2019}}])"
+    );
     Regex::new(&pattern).expect("url pattern is valid")
 });
 
@@ -130,8 +132,17 @@ mod tests {
     fn url_glued_to_bengali_or_emoji() {
         // Regression (proptest): "👍\u{09BE}https://a.com/x1" was not a URL until
         // Emoji replaced the cluster before it.
-        assert_eq!(run(token(), "\u{1F44D}\u{09BE}https://a.com/x1"), "\u{1F44D}\u{09BE}<URL>");
-        assert_eq!(run(token(), "\u{09A6}\u{09C7}\u{0996}\u{09C1}\u{09A8}https://a.com"), "\u{09A6}\u{09C7}\u{0996}\u{09C1}\u{09A8}<URL>");
+        assert_eq!(
+            run(token(), "\u{1F44D}\u{09BE}https://a.com/x1"),
+            "\u{1F44D}\u{09BE}<URL>"
+        );
+        assert_eq!(
+            run(
+                token(),
+                "\u{09A6}\u{09C7}\u{0996}\u{09C1}\u{09A8}https://a.com"
+            ),
+            "\u{09A6}\u{09C7}\u{0996}\u{09C1}\u{09A8}<URL>"
+        );
         assert_eq!(run(token(), "xhttps://a.com"), "xhttps://a.com");
     }
 
@@ -140,7 +151,10 @@ mod tests {
         // Regression (proptest): "http://\u{2018}০" was no URL, ASCII punctuation
         // made it "http://'0" and a second pass found one.
         assert_eq!(run(token(), "http://\u{2018}\u{09E6}"), "<URL>");
-        assert_eq!(run(token(), "\u{2018}https://a.com\u{2019}"), "\u{2018}<URL>\u{2019}");
+        assert_eq!(
+            run(token(), "\u{2018}https://a.com\u{2019}"),
+            "\u{2018}<URL>\u{2019}"
+        );
         assert_eq!(run(token(), "https://a.com/it\u{2019}s"), "<URL>");
     }
 

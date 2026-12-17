@@ -6,6 +6,8 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+keywords = ["bengali", "bangla", "normalization", "unicode", "nlp"]
+categories = ["text-processing"]
 
 [dependencies]
 banglakit-core.workspace = true

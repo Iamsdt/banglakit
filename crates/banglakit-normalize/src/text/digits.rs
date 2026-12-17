@@ -188,8 +188,14 @@ mod tests {
         // Regression (proptest): "0।অA" kept 0 (one token with a Latin letter);
         // Punctuation then added a space after the dari and a second pass
         // converted it.
-        assert_eq!(run(DigitStyle::Bengali, "0\u{0964}\u{0985}A"), "০\u{0964}\u{0985}A");
-        assert_eq!(run(DigitStyle::Bengali, "0\u{0965}https://a.com"), "০\u{0965}https://a.com");
+        assert_eq!(
+            run(DigitStyle::Bengali, "0\u{0964}\u{0985}A"),
+            "০\u{0964}\u{0985}A"
+        );
+        assert_eq!(
+            run(DigitStyle::Bengali, "0\u{0965}https://a.com"),
+            "০\u{0965}https://a.com"
+        );
         assert_eq!(run(DigitStyle::Bengali, "A4\u{0964}"), "A4\u{0964}");
     }
 

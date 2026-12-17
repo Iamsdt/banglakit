@@ -197,11 +197,11 @@ def test_error_message_names_the_value():
         clean("x", locale="en-US")
 
 
-def test_unknown_option_is_value_error():
-    with pytest.raises(ValueError, match="colour"):
-        clean("বাংলা", colour="red")
-    with pytest.raises(ValueError, match="colour"):
-        clean_batch(["বাংলা"], colour="red")
+def test_unknown_option_is_type_error():
+    with pytest.raises(TypeError, match="colour"):
+        clean("বাংলা", colour="red")  # type: ignore[call-arg]
+    with pytest.raises(TypeError, match="colour"):
+        clean_batch(["বাংলা"], colour="red")  # type: ignore[call-arg]
 
 
 def test_unknown_constructor_kwarg_is_type_error():
@@ -424,3 +424,80 @@ def test_rules_change_is_frozen_hashable_comparable():
 @pytest.mark.rules
 def test_rules_disable_turns_rule_off():
     assert Normalizer(disable=["whitespace"]).clean("কা  ") == "কা  "
+
+
+# ------------------------------------------------------- review-fix coverage
+
+
+def test_type_error_names_the_option():
+    with pytest.raises(TypeError, match=r"option 'form': expected str, got int"):
+        clean("x", form=1)  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match=r"option 'collapse_whitespace': expected bool"):
+        clean("x", collapse_whitespace="yes")  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match=r"option 'disable'"):
+        clean_batch(["x"], disable="form")  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("threads", [True, False, 1.5, "2"])
+def test_clean_batch_threads_wrong_type(threads):
+    with pytest.raises(TypeError, match="threads"):
+        clean_batch(["x"], threads=threads)  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match="threads"):
+        Normalizer().clean_batch(["x"], threads=threads)  # type: ignore[arg-type]
+
+
+def test_clean_batch_threads_upper_limit():
+    import os
+
+    limit = 4 * (os.cpu_count() or 1)
+    with pytest.raises(ValueError, match=str(limit)):
+        clean_batch(["x"], threads=limit + 1)
+    with pytest.raises(ValueError, match=str(limit)):
+        Normalizer().clean_batch(["x"], threads=10**6)
+
+
+def test_clean_batch_threads_repeated_calls_reuse_pool():
+    texts = [f"বাংলা {i}" for i in range(500)]
+    want = clean_batch(texts)
+    for _ in range(50):
+        assert clean_batch(texts, threads=2) == want
+    assert clean_batch(texts[:10], threads=2) == want[:10]
+
+
+def test_clean_batch_unchanged_items_are_same_objects():
+    inp = ["কা", "x"]
+    out = clean_batch(inp)
+    assert out[0] is inp[0]
+    assert out[1] is inp[1]
+    big = [f"বাংলা {i}" for i in range(500)]
+    out = Normalizer().clean_batch(big, threads=2)
+    assert all(a is b for a, b in zip(out, big))
+
+
+def test_clean_batch_str_subclass_returns_plain_str():
+    class S(str):
+        pass
+
+    inp = [S("কা")]
+    out = clean_batch(inp)
+    assert type(out[0]) is str
+    assert out[0] == "কা"
+
+
+def test_submodule_names():
+    assert clean.__module__ == "banglakit.normalize"
+    assert clean_batch.__module__ == "banglakit.normalize"
+    assert Normalizer.__module__ == "banglakit.normalize"
+
+
+def test_native_submodule_importable():
+    import importlib
+
+    mod = importlib.import_module("banglakit._banglakit.normalize")
+    assert mod.clean is clean
+
+
+@pytest.mark.rules
+def test_rules_clean_batch_changed_items_are_new():
+    out = clean_batch(["কাা", "কা"] * 100)
+    assert out == ["কা"] * 200

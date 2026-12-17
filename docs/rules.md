@@ -2,7 +2,9 @@
 
 This file describes every rule in `banglakit-normalize`, in the order the pipeline runs them:
 
-`form → khanda_ta → zero_width → sign_order → nukta → digits → email → url → emoji → punctuation → whitespace`
+`form → khanda_ta → zero_width → sign_order → nukta → email → url → emoji → digits → punctuation → whitespace`
+
+(Digits runs after the web rules so it can skip URLs and e-mail addresses; see D2.)
 
 Each section says what the rule changes, why, the exact code points, examples, what it never
 touches, which options and profiles turn it on, and where the facts come from. Everything here is
@@ -150,8 +152,9 @@ invisible characters and collapses repeated joiners. Inputs such as
 `"\u{09A4}\u{09CD}\u{200D}\u{200D}"` or `"\u{09A4}\u{09CD}\u{200B}\u{200D}"` are not matched on
 the first pass, get cleaned by `zero_width` into the exact pattern, and are converted only on the
 second pass, so `clean` is not idempotent. **Fix:** match
-`U+09A4 [U+200B U+FEFF U+2060 U+00AD]* U+09CD [those]* U+200D [U+200D or those]*` and replace the
-whole match with U+09CE.
+`U+09A4 [U+200B U+FEFF U+2060 U+00AD]* U+09CD [U+09CD or those]* U+200D [U+200D or those]*` and
+replace the whole match with U+09CE (implemented). A repeated hasanta is accepted for the same
+reason: `sign_order` collapses `ত্্‍` to `ত্‍` after this rule has run.
 
 **Ambiguous, left alone.** The standard says modern khanda ta is not used before ত থ ন ব ম য র,
 but the pre-4.1 rule said `<ta, virama, ZWJ>` "in all circumstances", so we convert in every
@@ -169,14 +172,30 @@ joiner) was meant as khanda ta.
 **What it changes.**
 - Always deletes: U+200B ZERO WIDTH SPACE, U+FEFF ZERO WIDTH NO-BREAK SPACE (BOM), U+2060 WORD
   JOINER, U+00AD SOFT HYPHEN.
-- U+200D ZERO WIDTH JOINER (ZWJ) and U+200C ZERO WIDTH NON-JOINER (ZWNJ) are kept only when they
-  do a job, otherwise deleted:
-  - (a) Bengali: previous char is a Bengali letter, sign or hasanta (U+0980–U+09FF) **and** next
-    char is a Bengali letter or hasanta;
-  - (b) emoji ZWJ sequence: the ZWJ sits between two emoji (see the ⚠ note below);
-  - (c) other Indic: previous and next char are in the same non-Bengali Indic block
-    (U+0900–U+0DFF minus U+0980–U+09FF).
-- A run of the same joiner collapses to one.
+- U+200D ZERO WIDTH JOINER (ZWJ) and U+200C ZERO WIDTH NON-JOINER (ZWNJ): "previous" and "next"
+  mean the nearest visible chars (the always-deleted invisibles above are skipped).
+  - **Foreign text is never changed.** If the previous char is a letter or combining mark of a
+    script other than Bengali (and not part of an emoji: VS16, the keycap mark and pictographs
+    such as Ⓜ are excluded), the whole joiner run is left exactly as it is. This keeps Persian and
+    Arabic ZWNJ (`می‌خواهم`), Malayalam chillu ZWJ (`ന്‍`), Devanagari half forms and Latin
+    ligature control (`Auf‌lage`).
+  - Otherwise a joiner is kept only when it does a job, else deleted:
+    - (a) Bengali: previous char is an assigned Bengali letter or sign (including hasanta, nukta,
+      U+0981–U+0983; also U+1CF5/U+1CF6, see Z2) **and** next char is a Bengali letter or sign.
+      A Bengali digit, currency sign or other symbol before the joiner is not enough (nothing
+      shapes across it, and `digits` may turn it into ASCII later);
+    - (b) emoji ZWJ sequence: the ZWJ sits between two `Extended_Pictographic` chars (skipping
+      VS16, skin tones and tags back to the base; see Z1 below). Regional indicators do not
+      count: grapheme rules (UAX #29 GB11) never join a flag with ZWJ, so `emoji` would replace
+      the flag alone and leave a stray ZWJ.
+  - Stray joiners at the start or end of the text, after whitespace, punctuation, digits or
+    symbols are deleted.
+  - Within a kept Bengali/emoji run, a repeat of the same joiner collapses to one.
+- **Keeps NFC text in NFC.** Deleting an invisible can join marks that NFC would reorder or
+  compose (`"\u{09CD}\u{200D}\u{093C}"` → hasanta + Devanagari nukta, which NFC orders as
+  `"\u{093C}\u{09CD}"`; `"e\u{200B}\u{0301}"` → `"é"`). If the input was in NFC (as `form` leaves it,
+  nukta letters aside), the output is put back into NFC, so a second `clean` changes nothing. Input
+  that was not NFC (`form` disabled) only loses the invisibles.
 
 **Why.** Copy-paste from web pages, Word and PDF leaves ZWSP and BOM inside words; they break
 search and tokenization and carry no meaning. ZWJ and ZWNJ do carry meaning in Bengali:
@@ -196,13 +215,17 @@ search and tokenization and carry no meaning. ZWJ and ZWNJ do carry meaning in B
 - `" \u{200D}\u{0995}"` → `" \u{0995}"` (stray ZWJ after a space)
 - `"\u{0995}\u{09CD}\u{200C}\u{200C}\u{09B7}"` → `"\u{0995}\u{09CD}\u{200C}\u{09B7}"`
 - `"\u{0915}\u{094D}\u{200D}\u{0937}"` (Devanagari half form) → unchanged
+- `"\u{0645}\u{06CC}\u{200C}\u{062E}\u{0648}\u{0627}\u{0647}\u{0645}"` (Persian می‌خواهم) → unchanged
+- `"\u{0D28}\u{0D4D}\u{200D} "` (Malayalam chillu ന്‍, word-final) → unchanged
 - `"\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}"` (family) → unchanged
-- `"abc\u{200D}def"` → `"abcdef"`
+- `"abc\u{200D}def"` → unchanged (after a Latin letter)
+- `"\u{09E6}\u{200C}\u{0985}"` → `"\u{09E6}\u{0985}"` (after a Bengali digit)
+- `"\u{0964}\u{200D}\u{0915}"` → `"\u{0964}\u{0915}"` (after danda)
 
-**Never touches.** Visible characters. Joiners inside non-Bengali Indic text (rule c) and emoji
-sequences (rule b). Variation selectors U+FE0E/U+FE0F (they belong to emoji/text presentation).
+**Never touches.** Visible characters. Joiners after a letter or mark of another script, and
+emoji ZWJ sequences (rule b). Variation selectors U+FE0E/U+FE0F (they belong to emoji/text presentation).
 
-**⚠ Plan issue (Z1, emoji ZWJ with VS16 or skin tone).** The plan's test (b) says "prev and next are
+**⚠ Plan issue (Z1, emoji ZWJ with VS16 or skin tone; implemented).** The plan's test (b) says "prev and next are
 emoji per the `is_emoji_start` predicate" (Extended_Pictographic or Regional_Indicator). In real
 ZWJ sequences the character **before** the ZWJ is often not Extended_Pictographic:
 - `❤️‍🔥` = `U+2764 U+FE0F U+200D U+1F525` (prev is U+FE0F VARIATION SELECTOR-16);
@@ -214,7 +237,7 @@ With the plan's predicate these ZWJs are deleted and the emoji splits into two (
 chars U+E0020–U+E007F); "next" must be Extended_Pictographic. Simpler equivalent: keep a ZWJ when
 it lies inside an extended grapheme cluster [UAX29] whose first char is Extended_Pictographic.
 
-**⚠ Plan issue (Z2, jihvamuliya/upadhmaniya).** Ch. 12 says Bangla writes U+1CF5 VEDIC SIGN
+**⚠ Plan issue (Z2, jihvamuliya/upadhmaniya; implemented).** Ch. 12 says Bangla writes U+1CF5 VEDIC SIGN
 JIHVAMULIYA / U+1CF6 VEDIC SIGN UPADHMANIYA followed by ZWNJ before a consonant to get a linear
 form. Those code points are outside U+0980–U+09FF, so rule (a) deletes that ZWNJ. Rare; **fix:**
 treat U+1CF5 and U+1CF6 as Bengali for the "previous char" test.
@@ -334,13 +357,21 @@ want one set. Bengali digit U+09E6+n has the same value as ASCII digit n.
 
 **Examples.**
 - Ascii: `"\u{09E7}\u{09E8}\u{09E9}"` → `"123"`; `"\u{09F3}\u{09EB}\u{09E6}\u{09E6}"` → `"\u{09F3}500"` (৳৫০০)
-- Bengali: `"123"` → `"\u{09E7}\u{09E8}\u{09E9}"`
+- Bengali: `"123"` → `"\u{09E7}\u{09E8}\u{09E9}"`; `"COVID-19"`, `"A4"`, `"https://a.com/2026"`,
+  `"user12@x.com"` unchanged; `"iPhone 15"` → `"iPhone \u{09E7}\u{09EB}"`
+
+**Bengali mode, protected tokens (D2, implemented).** The text is split into tokens at whitespace
+and at dari / double dari. A token is left alone if it contains `://`, `www.`, `@` or any ASCII
+letter. Dari counts as a separator because `punctuation` (which runs later) adds or removes the
+space next to it; that way a second `clean` sees the same tokens. Ascii mode converts every Bengali
+digit, also inside URLs.
 
 **Never touches.** Bengali currency numerators and fraction signs U+09F4–U+09F9 and the rupee sign
 U+09F3 (they are not decimal digits). Other Indic digits (Devanagari ०–९ U+0966–U+096F stay).
 Full-width digits (only NFKC folds them).
 
-**⚠ Plan issue (D2, digits inside URLs, emails and Latin words).** `digits` runs **before** `email`
+**⚠ Plan issue (D2, digits inside URLs, emails and Latin words; implemented as above).** In the
+original plan `digits` ran **before** `email`
 and `url`. With `DigitStyle::Bengali` and `emails/urls = Keep`, `"https://a.com/2026"` becomes
 `"https://a.com/\u{09E8}\u{09E6}\u{09E8}\u{09E6}"` (a broken link), `user12@x.com` breaks, and
 `COVID-19`, `H2O`, `iPhone 15` change. **Fix (recommended):** in Bengali mode convert only ASCII
@@ -361,14 +392,19 @@ match (they are needed anyway). Ascii mode is safe as is.
 
 Pattern (written for this project, deliberately loose): local part of ASCII letters, digits and
 `. _ % + -`, one `@`, a domain of labels of ASCII letters/digits/hyphen separated by dots, ending in
-a TLD of 2+ letters. Trailing `.`, `।`, `,`, `)`, `"` are not part of the match.
+a TLD of 2+ letters. Bengali digits U+09E6–U+09EF count as digits (ascii `digits` turns them
+into ASCII later, and the address must be found the same way on a second `clean`). Trailing `.`,
+`।`, `,`, `)`, `"` are not part of the match. ZWJ/ZWNJ right
+after the address belong to it (`zero_width` keeps a joiner after a Latin letter; once the address
+is replaced the joiner would be stray, and a second `clean` would delete it).
 
 **Why.** For MT and LLM training, personal addresses are noise and privacy risk; replacing them with
 a token keeps the sentence shape. Runs before `url` so the URL pattern never eats the domain part.
 
 **Examples.**
 - Token("<EMAIL>"): `"mail me@example.com now"` → `"mail <EMAIL> now"`
-- Remove: `"mail me@example.com now"` → `"mail  now"` (whitespace rule collapses later)
+- Remove: the address becomes one space, never nothing (two words are never glued):
+  `"mail me@example.com now"` → `"mail   now"`; the whitespace rule collapses it later
 - `"\u{0987}\u{09AE}\u{09C7}\u{0987}\u{09B2}: info@shop.com.bd\u{0964}"` → `"…: <EMAIL>\u{0964}"`
 - Keep: rule not in pipeline.
 
@@ -387,8 +423,14 @@ domain: not matched in v0.1.
 ## 8. `url` — web addresses
 
 **What it changes.** Finds URLs and keeps, removes or replaces them. Matches `http://`, `https://`
-(any case), and `www.`-prefixed hosts. The match stops at whitespace and does not include trailing
-`.`, `,`, `!`, `?`, `:`, `;`, `)`, `]`, quotes, `।` (U+0964) or `॥` (U+0965).
+(any case), and `www.`-prefixed hosts, after an ASCII word boundary (`xhttp://` is not a URL, but
+one glued to Bengali text or an emoji is). The match stops at whitespace, Bengali letters and signs
+(U+0980–U+09E5, U+09F0–U+09FF), `।` (U+0964), `॥` (U+0965), `<`, `>`, double quotes (ASCII and
+curly), U+201A/U+201B/U+201E/U+201F and guillemets. It does not end in `.`, `,`, `!`, `?`, `:`,
+`;`, `)`, `]`, `'` or a curly single quote. Bengali digits U+09E6–U+09EF do not stop a URL, and
+curly single quotes behave like `'`, because `digits` and Ascii `punctuation` turn them into those
+ASCII chars later; a URL must end in the same place on a second `clean`. Remove replaces a URL
+with one space.
 
 **Why.** URLs are long, rare tokens that models cannot translate. Replacing them with a token keeps
 sentence structure.
@@ -403,9 +445,9 @@ sentence structure.
 **Never touches.** Bare domains without scheme or `www.` (`example.com`: too many false positives
 with abbreviations like `U.S.` and file names). E-mails (already handled).
 
-**Ambiguous, left alone.** Hosts with Bengali characters (the `.বাংলা` TLD exists): after an
-explicit `http(s)://` we recommend accepting any non-space chars up to the trailing-punctuation
-rule, so `https://\u{09AC}\u{09BE}\u{0982}\u{09B2}\u{09BE}.\u{09AC}\u{09BE}\u{0982}\u{09B2}\u{09BE}` is one URL.
+**Ambiguous, left alone.** Hosts with Bengali letters (the `.বাংলা` TLD exists) are not matched:
+Bengali letters stop a URL, so `"https://a.com\u{09A6}\u{09C7}\u{0996}\u{09C1}\u{09A8}"` keeps the
+Bengali word outside the URL, and `https://\u{09AC}\u{09BE}\u{0982}\u{09B2}\u{09BE}.…` is not a URL.
 
 **Options / profiles.** `Config.urls`; Keep in every profile.
 
@@ -417,7 +459,12 @@ rule, so `https://\u{09AC}\u{09BE}\u{0982}\u{09B2}\u{09BE}.\u{09AC}\u{09BE}\u{09
 
 **What it changes.** Walks extended grapheme clusters [UAX29] and keeps, removes or replaces each
 cluster that is an emoji. One cluster is one emoji, so skin tones, ZWJ families and flags become
-one token.
+one token. Adjacent emoji are not merged: each cluster gets its own token (`"👍👍"` →
+`"<EMOJI><EMOJI>"`). Remove replaces each emoji with one space. A cluster must start with a
+pictograph, an `Emoji_Presentation` char, a skin tone, a keycap base or a regional indicator; when a
+skin tone is glued to something that cannot take one (`"\u{0985}\u{1F3FD}"` is a single cluster),
+the part before it is judged on its own and the skin tone tail becomes its own emoji
+(`"\u{0985}<EMOJI>"`), so the letter is never lost.
 
 **Why.** Emoji carry sentiment but are noise for MT; a token keeps the position.
 
@@ -447,9 +494,9 @@ char, so the plan's `is_emoji_start` misses them. Rule (vi) above covers them.
 **Ambiguous, left alone.**
 - Text presentation request `U+2764 U+FE0E` (❤︎): the writer asked for a text glyph; we treat it
   as not emoji.
-- `Remove` between two words with no space (`"\u{09AD}\u{09BE}\u{09B2}\u{09CB}\u{1F44D}\u{0996}\u{09C1}\u{09AC}"`)
-  joins the words. Recommendation: `Remove` replaces an emoji that sits between two letters with
-  one space. Same for `url` and `email` Remove. Not in the plan; decide before Task 8.
+- `Remove` between two words with no space (`"\u{09AD}\u{09BE}\u{09B2}\u{09CB}\u{1F44D}\u{0996}\u{09C1}\u{09AC}"`):
+  decided (plan amendment): every Remove (emoji, url, email) puts one space in place of the
+  removed text, so the words are not glued; `whitespace` collapses extra spaces.
 
 **Options / profiles.** `Config.emoji`; Keep in every profile.
 
@@ -463,7 +510,10 @@ char, so the plan's `is_emoji_start` misses them. Rule (vi) above covers them.
 
 `PunctStyle::Standard`:
 - Space before dari removed: `"\u{0995}\u{09A5}\u{09BE} \u{0964}"` → `"\u{0995}\u{09A5}\u{09BE}\u{0964}"`.
-- One space after dari when a letter follows directly: `"\u{0995}\u{09A5}\u{09BE}\u{0964}\u{098F}\u{09B0}\u{09AA}\u{09B0}"` → `"…\u{0964} \u{098F}…"`.
+  "Space" is any Unicode whitespace except line breaks (tab, NBSP U+00A0, thin space U+2009,
+  ideographic space U+3000, ...), the same set `whitespace` turns into one ASCII space; a line
+  break before a dari stays. Double dari `॥` gets exactly the same spacing as `।`.
+- One space after dari (or double dari) when a letter follows directly: `"\u{0995}\u{09A5}\u{09BE}\u{0964}\u{098F}\u{09B0}\u{09AA}\u{09B0}"` → `"…\u{0964} \u{098F}…"`.
 - ASCII pipe `|` used as a dari: replaced by U+0964 only when the previous char is Bengali and the
   next is a space or end of text: `"\u{0995}\u{09A5}\u{09BE}|"` → `"\u{0995}\u{09A5}\u{09BE}\u{0964}"`.
   `"a|b"` unchanged.
@@ -488,7 +538,7 @@ without it. Double danda marks the end of a verse in traditional text; typists w
 
 **Ambiguous, left alone.**
 - `"\u{0995}\u{09A5}\u{09BE} |"` (pipe after a space): not converted; could be a table separator.
-- Three dari `"।।।"`: becomes `"॥।"` with the pair rule; we leave it (rare, emphatic).
+- Three or more dari `"।।।"`: unchanged (only exactly two become `॥`; rare, emphatic).
 - Apostrophe-like U+2019 inside English words (`don’t`) becomes `'` in Ascii style: intended.
 
 **Options / profiles.** `Config.punctuation`: Keep (Minimal), Standard (Standard), Ascii (Mt).

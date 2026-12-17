@@ -13,3 +13,7 @@ cc d5fe5bfa53ced941d4d6f00d5ea526bcc06b63f2c095704707824043b69d8ec2 # shrinks to
 cc 8fcf926492df050e4be34314a1bfe65e3f468b246f948f26fade890696c79ccc # shrinks to x = "http://‘০"
 cc 1153308399fea48640430ccfaca1045a88f63633834f6f2a45e68f7cffeae542 # shrinks to x = "অ\u{200c}অ🏽"
 cc 72446ddd5139ff4cb4f2b7a1ccf120e5f06a3b1532eaee1550803f800d62af4f # shrinks to x = "#\u{fe0f}\u{20e3}🏽"
+cc 7be8769ce7367a57f3aeab4300057b28baceb7f72cc7ea1624f5fe32b0bddfaf # shrinks to x = "\u{9cd}\u{200d}\u{93c}"
+cc 0de4808e368b456ddab31d39344bd56b189f48960262334d345847569bd5d640 # shrinks to x = "ত\u{9cd}\u{9cd}\u{200d}অ"
+cc e00b5edf4bcaaaddcbadcaae7b5aaf02b7fc26c39a21e5818129e00f1dbb5f0f # shrinks to x = "©\u{200d}🇧🇩"
+cc bb3ddcc60a39ff90e517a99d871ac24dd88cdb9b5a89e24615993830c245446c # shrinks to x = "a@b০0www.b.org"

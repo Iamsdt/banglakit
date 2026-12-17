@@ -263,3 +263,26 @@ fn regression_crlf_and_unicode_spaces() {
     check_fixed("প্রথম\u{00A0}লাইন\r\nদ্বিতীয়\u{2009}লাইন\u{3000}শেষ\r\n\r\n");
     check_fixed("তিনি বললেন | আসি। https://a.com/x1 www.b.org me@x.com ১২৩ 123");
 }
+
+/// Shrunk proptest failures from the integration pass; each one crossed two rules.
+#[test]
+fn regression_cross_rule_idempotence() {
+    for x in [
+        "অ\u{00A0}।",                 // punctuation vs whitespace (NBSP before dari)
+        "০\u{200C}অ",                 // zero_width vs digits (joiner after a Bengali digit)
+        "0।অＡ",                      // digits vs punctuation (space added after dari)
+        "http://০অ",                  // url vs digits (Bengali digit ended the URL)
+        "http://\u{2018}০",           // url vs ASCII punctuation (curly quote ended the URL)
+        "👍\u{9be}https://a.com/x1",  // url vs emoji (word boundary after a vowel sign)
+        "অ\u{200C}অ🏽",               // emoji ate a letter glued to a skin tone
+        "#\u{FE0F}\u{20E3}🏽",        // keycap + skin tone in one cluster
+        "\u{9CD}\u{200D}\u{93C}",     // zero_width vs form (marks reorder after deletion)
+        "ত\u{9CD}\u{9CD}\u{200D}অ",   // khanda_ta vs sign_order (repeated hasanta)
+        "©\u{200D}🇧🇩",                // zero_width vs emoji (ZWJ before a flag)
+        "me@x.com\u{200D}ক",          // zero_width vs email (joiner after Latin kept)
+        "a@b০0www.b.org",             // email vs digits (Bengali digit ended the address)
+        "می\u{200C}خواهم ന്\u{200D} ", // foreign joiners stay
+    ] {
+        check_fixed(x);
+    }
+}

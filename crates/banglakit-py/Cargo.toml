@@ -15,6 +15,10 @@ crate-type = ["cdylib"]
 [dependencies]
 banglakit-core.workspace = true
 banglakit-normalize.workspace = true
+banglakit-pii.workspace = true
+banglakit-numwords.workspace = true
+banglakit-translit.workspace = true
+banglakit-tokenize.workspace = true
 pyo3.workspace = true
 rayon.workspace = true
 

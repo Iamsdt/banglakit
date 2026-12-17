@@ -16,6 +16,9 @@ pub enum Error {
         /// The rejected value, as given.
         value: String,
     },
+    /// A string could not be read as a number (e.g. by `numwords::number_words`).
+    #[error("invalid number: {0:?}")]
+    InvalidNumber(String),
 }
 
 #[cfg(test)]
@@ -32,6 +35,12 @@ mod tests {
     fn unknown_rule_message() {
         let e = Error::UnknownRule("nope".into());
         assert_eq!(e.to_string(), "unknown rule: \"nope\"");
+    }
+
+    #[test]
+    fn invalid_number_message() {
+        let e = Error::InvalidNumber("1.2.3".into());
+        assert_eq!(e.to_string(), "invalid number: \"1.2.3\"");
     }
 
     #[test]

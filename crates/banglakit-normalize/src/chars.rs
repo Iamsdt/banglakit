@@ -2,10 +2,6 @@
 //!
 //! Everything here is `pub(crate)`: rules use these helpers so that the
 //! character classes are defined once.
-#![allow(
-    dead_code,
-    reason = "shared helpers for rules that land in parallel; drop this once every helper has a user"
-)]
 
 use std::cmp::Ordering;
 
@@ -161,6 +157,13 @@ pub(crate) const fn is_bengali_digit(c: char) -> bool {
 /// Digits, `#` and `*` are false: they are emoji only inside keycap sequences.
 pub(crate) fn is_emoji_start(c: char) -> bool {
     c >= '\u{00A9}' && (is_regional_indicator(c) || in_table(EXTENDED_PICTOGRAPHIC, c))
+}
+
+/// True if `c` has `Extended_Pictographic=Yes`. Unlike [`is_emoji_start`] this
+/// excludes regional indicators: only these chars join emoji ZWJ sequences
+/// (UAX #29 rule GB11).
+pub(crate) fn is_extended_pictographic(c: char) -> bool {
+    c >= '\u{00A9}' && in_table(EXTENDED_PICTOGRAPHIC, c)
 }
 
 /// True if `c` has `Emoji_Presentation=Yes` (shown as emoji by default).
@@ -335,7 +338,7 @@ mod tests {
             "\u{0995}\u{FE0F}",         // VS16 on a Bengali letter
             "1\u{FE0F}",                // VS16 digit without keycap mark
             "\u{0995}\u{09CD}\u{200D}", // Bengali ZWJ
-            "\u{0985}\u{1F3FD}",         // skin tone glued to a Bengali letter
+            "\u{0985}\u{1F3FD}",        // skin tone glued to a Bengali letter
         ] {
             assert!(!is_emoji_cluster(g), "{g:?} should not be emoji");
         }

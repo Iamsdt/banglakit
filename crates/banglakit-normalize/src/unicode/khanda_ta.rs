@@ -29,13 +29,22 @@ fn skip_invisibles(chars: &[char], mut i: usize) -> usize {
     i
 }
 
-/// Matches `TA I* HASANTA I* ZWJ (ZWJ | I)*` at `start`; returns the end index.
+/// Matches `TA I* HASANTA (HASANTA | I)* ZWJ (ZWJ | I)*` at `start`; returns the end index.
+///
+/// A repeated hasanta is accepted because `sign_order` (which runs later)
+/// collapses it; otherwise `ত্্‍` would become `ত্‍` and only a second `clean`
+/// would turn it into khanda ta.
 fn match_old_khanda_ta(chars: &[char], start: usize) -> Option<usize> {
     let mut i = skip_invisibles(chars, start + 1);
     if chars.get(i) != Some(&HASANTA) {
         return None;
     }
-    i = skip_invisibles(chars, i + 1);
+    while chars
+        .get(i)
+        .is_some_and(|&c| c == HASANTA || is_removable_invisible(c))
+    {
+        i += 1;
+    }
     if chars.get(i) != Some(&ZWJ) {
         return None;
     }
@@ -124,6 +133,17 @@ mod tests {
             run("\u{09A4}\u{200B}\u{09CD}\u{FEFF}\u{200D}\u{2060}\u{00AD}\u{200D}x"),
             "\u{09CE}x"
         );
+    }
+
+    #[test]
+    fn accepts_repeated_hasanta() {
+        // Regression (proptest): sign_order collapsed the hasanta pair after this
+        // rule had run, so only a second clean made khanda ta.
+        assert_eq!(
+            run("\u{09A4}\u{09CD}\u{09CD}\u{200D}\u{0985}"),
+            "\u{09CE}\u{0985}"
+        );
+        assert_eq!(run("\u{09A4}\u{09CD}\u{200B}\u{09CD}\u{200D}"), "\u{09CE}");
     }
 
     #[test]

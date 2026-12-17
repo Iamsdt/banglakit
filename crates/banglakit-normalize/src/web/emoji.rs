@@ -17,6 +17,17 @@ fn may_be_emoji(c: char) -> bool {
             || c == '\u{FE0F}')
 }
 
+/// Same answer as `text.chars().any(may_be_emoji)`, without decoding most chars.
+///
+/// Every char that [`may_be_emoji`] accepts is U+00A9, U+00AE (UTF-8 lead byte 0xC2)
+/// or at least U+203C (lead byte 0xE2 or above), so only chars with those lead bytes
+/// are decoded; Bengali letters (lead byte 0xE0) and ASCII are skipped byte by byte.
+fn has_emoji_candidate(text: &str) -> bool {
+    text.bytes().enumerate().any(|(i, b)| {
+        (b == 0xC2 || b >= 0xE2) && text[i..].chars().next().is_some_and(may_be_emoji)
+    })
+}
+
 /// Removes emoji or replaces each emoji sequence (with modifiers, flags and ZWJ joins) with a token, as configured.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EmojiRule {
@@ -50,7 +61,7 @@ impl Rule for EmojiRule {
             Replace::Remove => " ",
             Replace::Token(t) => t.as_str(),
         };
-        if !text.chars().any(may_be_emoji) {
+        if !has_emoji_candidate(text) {
             return Cow::Borrowed(text);
         }
         let mut out = String::with_capacity(text.len());
@@ -61,9 +72,16 @@ impl Rule for EmojiRule {
                 out.push_str(replacement);
                 changed = true;
             } else if let Some(i) = g.find(chars::is_emoji_modifier) {
-                // A skin tone glued to a letter (`"অ🏽"` is one cluster): keep
-                // the text, replace only the emoji tail.
-                out.push_str(&g[..i]);
+                // A skin tone glued to something that cannot take one (`"অ🏽"`,
+                // `"#️⃣🏽"` are single clusters): the part before it is judged on
+                // its own (it has no modifier, so it is a whole cluster), and the
+                // modifier tail is its own emoji. A second pass sees the same split.
+                let head = &g[..i];
+                if chars::is_emoji_cluster(head) {
+                    out.push_str(replacement);
+                } else {
+                    out.push_str(head);
+                }
                 out.push_str(replacement);
                 changed = true;
             } else {
@@ -107,6 +125,7 @@ mod tests {
         assert_eq!(run(token(), "\u{0985}\u{1F3FD}"), "\u{0985}<EMOJI>");
         assert_eq!(run(token(), "a\u{1F3FD}b"), "a<EMOJI>b");
         assert_eq!(run(Replace::Remove, "\u{0985}\u{1F3FD}"), "\u{0985} ");
+        assert_eq!(run(token(), "#\u{FE0F}\u{20E3}\u{1F3FD}"), "<EMOJI><EMOJI>");
     }
 
     #[test]
@@ -154,6 +173,17 @@ mod tests {
             assert!(matches!(out, Cow::Borrowed(_)), "{t:?}");
         }
         assert_eq!(run(Replace::Keep, "\u{1F600}"), "\u{1F600}");
+    }
+
+    #[test]
+    fn candidate_scan_matches_char_check() {
+        // Exhaustive over all scalar values, alone and after a Bengali letter.
+        for c in (0..=0x10_FFFF).filter_map(char::from_u32) {
+            let alone = c.to_string();
+            assert_eq!(has_emoji_candidate(&alone), may_be_emoji(c), "{c:?}");
+            let after = format!("\u{0995}{c}a");
+            assert_eq!(has_emoji_candidate(&after), may_be_emoji(c), "{c:?}");
+        }
     }
 
     #[test]

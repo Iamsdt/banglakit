@@ -1,0 +1,3436 @@
+[
+ {
+  "id": "clean-001",
+  "category": "clean",
+  "input": "আমি বাংলায় কথা বলি।",
+  "note": "plain bn sentence with composed য়",
+  "outputs": {
+   "csebuetnlp": "আমি বাংলায় কথা বলি।",
+   "bnunicode": "আমি বাংলায় কথা বলি।",
+   "banglakit-standard": "আমি বাংলায় কথা বলি।",
+   "banglakit-mt": "আমি বাংলায় কথা বলি।"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "clean-002",
+  "category": "clean",
+  "input": "বাংলাদেশের রাজধানী ঢাকা।",
+  "note": "bn-BD place name",
+  "outputs": {
+   "csebuetnlp": "বাংলাদেশের রাজধানী ঢাকা।",
+   "bnunicode": "বাংলাদেশের রাজধানী ঢাকা।",
+   "banglakit-standard": "বাংলাদেশের রাজধানী ঢাকা।",
+   "banglakit-mt": "বাংলাদেশের রাজধানী ঢাকা।"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "clean-003",
+  "category": "clean",
+  "input": "কলকাতা পশ্চিমবঙ্গের রাজধানী।",
+  "note": "bn-IN place name",
+  "outputs": {
+   "csebuetnlp": "কলকাতা পশ্চিমবঙ্গের রাজধানী।",
+   "bnunicode": "কলকাতা পশ্চিমবঙ্গের রাজধানী।",
+   "banglakit-standard": "কলকাতা পশ্চিমবঙ্গের রাজধানী।",
+   "banglakit-mt": "কলকাতা পশ্চিমবঙ্গের রাজধানী।"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "clean-004",
+  "category": "clean",
+  "input": "সরকারি অফিস আজ বন্ধ থাকবে।",
+  "note": "bn-BD spelling সরকারি",
+  "outputs": {
+   "csebuetnlp": "সরকারি অফিস আজ বন্ধ থাকবে।",
+   "bnunicode": "সরকারি অফিস আজ বন্ধ থাকবে।",
+   "banglakit-standard": "সরকারি অফিস আজ বন্ধ থাকবে।",
+   "banglakit-mt": "সরকারি অফিস আজ বন্ধ থাকবে।"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "clean-005",
+  "category": "clean",
+  "input": "সরকারী দপ্তর আজ খোলা।",
+  "note": "bn-IN/older spelling সরকারী",
+  "outputs": {
+   "csebuetnlp": "সরকারী দপ্তর আজ খোলা।",
+   "bnunicode": "সরকারী দপ্তর আজ খোলা।",
+   "banglakit-standard": "সরকারী দপ্তর আজ খোলা।",
+   "banglakit-mt": "সরকারী দপ্তর আজ খোলা।"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "clean-006",
+  "category": "clean",
+  "input": "ছাত্ররা পরীক্ষার জন্য তৈরি হচ্ছে।",
+  "note": "conjuncts ত্র ক্ষ",
+  "outputs": {
+   "csebuetnlp": "ছাত্ররা পরীক্ষার জন্য তৈরি হচ্ছে।",
+   "bnunicode": "ছাত্ররা পরীক্ষার জন্য তৈরি হচ্ছে।",
+   "banglakit-standard": "ছাত্ররা পরীক্ষার জন্য তৈরি হচ্ছে।",
+   "banglakit-mt": "ছাত্ররা পরীক্ষার জন্য তৈরি হচ্ছে।"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "clean-007",
+  "category": "clean",
+  "input": "তিনি বললেন, \"আগামীকাল দেখা হবে।\"",
+  "note": "ASCII quotes already",
+  "outputs": {
+   "csebuetnlp": "তিনি বললেন, \"আগামীকাল দেখা হবে।\"",
+   "bnunicode": "তিনি বললেন, \"আগামীকাল দেখা হবে।\"",
+   "banglakit-standard": "তিনি বললেন, \"আগামীকাল দেখা হবে।\"",
+   "banglakit-mt": "তিনি বললেন, \"আগামীকাল দেখা হবে।\""
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "clean-008",
+  "category": "clean",
+  "input": "উৎসবের দিনে সবাই আনন্দিত।",
+  "note": "khanda ta U+09CE already",
+  "outputs": {
+   "csebuetnlp": "উৎসবের দিনে সবাই আনন্দিত।",
+   "bnunicode": "উৎসবের দিনে সবাই আনন্দিত।",
+   "banglakit-standard": "উৎসবের দিনে সবাই আনন্দিত।",
+   "banglakit-mt": "উৎসবের দিনে সবাই আনন্দিত।"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "clean-009",
+  "category": "clean",
+  "input": "র‍্যাব সদর দপ্তর",
+  "note": "correct ra+ZWJ+hasanta+ya",
+  "outputs": {
+   "csebuetnlp": "র‍্যাব সদর দপ্তর",
+   "bnunicode": "র‍্যাব সদর দপ্তর",
+   "banglakit-standard": "র‍্যাব সদর দপ্তর",
+   "banglakit-mt": "র‍্যাব সদর দপ্তর"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "clean-010",
+  "category": "clean",
+  "input": "চাঁদ উঠেছে, ফুল ফুটেছে।",
+  "note": "candrabindu in correct order",
+  "outputs": {
+   "csebuetnlp": "চাঁদ উঠেছে, ফুল ফুটেছে।",
+   "bnunicode": "চাঁদ উঠেছে, ফুল ফুটেছে।",
+   "banglakit-standard": "চাঁদ উঠেছে, ফুল ফুটেছে।",
+   "banglakit-mt": "চাঁদ উঠেছে, ফুল ফুটেছে।"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "clean-011",
+  "category": "clean",
+  "input": "দুঃখ আর সুখ মিলেই জীবন।",
+  "note": "visarga",
+  "outputs": {
+   "csebuetnlp": "দুঃখ আর সুখ মিলেই জীবন।",
+   "bnunicode": "দুঃখ আর সুখ মিলেই জীবন।",
+   "banglakit-standard": "দুঃখ আর সুখ মিলেই জীবন।",
+   "banglakit-mt": "দুঃখ আর সুখ মিলেই জীবন।"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "clean-012",
+  "category": "clean",
+  "input": "Hello world, this is English only.",
+  "note": "ASCII only",
+  "outputs": {
+   "csebuetnlp": "Hello world, this is English only.",
+   "bnunicode": ", .",
+   "banglakit-standard": "Hello world, this is English only.",
+   "banglakit-mt": "Hello world, this is English only."
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "clean-013",
+  "category": "clean",
+  "input": "",
+  "note": "empty input",
+  "outputs": {
+   "csebuetnlp": "",
+   "bnunicode": "",
+   "banglakit-standard": "",
+   "banglakit-mt": ""
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "clean-014",
+  "category": "clean",
+  "input": "স্কুলে যাওয়ার পথে বৃষ্টি নামল।",
+  "note": "য় composed, ৃ",
+  "outputs": {
+   "csebuetnlp": "স্কুলে যাওয়ার পথে বৃষ্টি নামল।",
+   "bnunicode": "স্কুলে যাওয়ার পথে বৃষ্টি নামল।",
+   "banglakit-standard": "স্কুলে যাওয়ার পথে বৃষ্টি নামল।",
+   "banglakit-mt": "স্কুলে যাওয়ার পথে বৃষ্টি নামল।"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "clean-015",
+  "category": "clean",
+  "input": "অক্টোবর মাসে পূজা হয়।",
+  "note": "bn-IN context",
+  "outputs": {
+   "csebuetnlp": "অক্টোবর মাসে পূজা হয়।",
+   "bnunicode": "অক্টোবর মাসে পূজা হয়।",
+   "banglakit-standard": "অক্টোবর মাসে পূজা হয়।",
+   "banglakit-mt": "অক্টোবর মাসে পূজা হয়।"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "form-001",
+  "category": "form",
+  "input": "কোন",
+  "note": "decomposed o-kar (e-kar + aa) -> কোন",
+  "outputs": {
+   "csebuetnlp": "কোন",
+   "bnunicode": "কোন",
+   "banglakit-standard": "কোন",
+   "banglakit-mt": "কোন"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "form-002",
+  "category": "form",
+  "input": "কৌশল",
+  "note": "decomposed au-kar (e-kar + au length mark) -> কৌশল",
+  "outputs": {
+   "csebuetnlp": "কৌশল",
+   "bnunicode": "কৌশল",
+   "banglakit-standard": "কৌশল",
+   "banglakit-mt": "কৌশল"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "form-003",
+  "category": "form",
+  "input": "মোবাইল ফোন",
+  "note": "two decomposed o-kar",
+  "outputs": {
+   "csebuetnlp": "মোবাইল ফোন",
+   "bnunicode": "মোবাইল ফোন",
+   "banglakit-standard": "মোবাইল ফোন",
+   "banglakit-mt": "মোবাইল ফোন"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "form-004",
+  "category": "form",
+  "input": "দোকান থেকে বোতল কিনলাম।",
+  "note": "decomposed o-kar in sentence",
+  "outputs": {
+   "csebuetnlp": "দোকান থেকে বোতল কিনলাম।",
+   "bnunicode": "দোকান থেকে বোতল কিনলাম।",
+   "banglakit-standard": "দোকান থেকে বোতল কিনলাম।",
+   "banglakit-mt": "দোকান থেকে বোতল কিনলাম।"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "form-005",
+  "category": "form",
+  "input": "মৌমাছি",
+  "note": "decomposed au-kar মৌমাছি",
+  "outputs": {
+   "csebuetnlp": "মৌমাছি",
+   "bnunicode": "মৌমাছি",
+   "banglakit-standard": "মৌমাছি",
+   "banglakit-mt": "মৌমাছি"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "form-006",
+  "category": "form",
+  "input": "ক়্",
+  "note": "virama before nukta -> canonical order nukta first",
+  "outputs": {
+   "csebuetnlp": "ক়্",
+   "bnunicode": "ক",
+   "banglakit-standard": "ক়্",
+   "banglakit-mt": "ক়্"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "form-007",
+  "category": "form",
+  "input": "ＡＢＣ １２３",
+  "note": "full-width Latin and digits (NFKC folds)",
+  "outputs": {
+   "csebuetnlp": "ABC 123",
+   "bnunicode": "",
+   "banglakit-standard": "ＡＢＣ １２３",
+   "banglakit-mt": "ABC 123"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "form-008",
+  "category": "form",
+  "input": "ﬁle ﬂow",
+  "note": "Latin ligatures (NFKC folds)",
+  "outputs": {
+   "csebuetnlp": "file flow",
+   "bnunicode": "",
+   "banglakit-standard": "ﬁle ﬂow",
+   "banglakit-mt": "file flow"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "form-009",
+  "category": "form",
+  "input": "x² + y³",
+  "note": "superscripts (NFKC folds)",
+  "outputs": {
+   "csebuetnlp": "x2 + y3",
+   "bnunicode": "",
+   "banglakit-standard": "x² + y³",
+   "banglakit-mt": "x2 + y3"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "form-010",
+  "category": "form",
+  "input": "দাম ½ কেজি",
+  "note": "vulgar fraction (NFKC folds)",
+  "outputs": {
+   "csebuetnlp": "দাম 1⁄2 কেজি",
+   "bnunicode": "দাম কেজি",
+   "banglakit-standard": "দাম ½ কেজি",
+   "banglakit-mt": "দাম 1⁄2 কেজি"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "form-011",
+  "category": "form",
+  "input": "Brand™ নতুন পণ্য",
+  "note": "trade mark sign (NFKC -> TM; emoji predicate check)",
+  "outputs": {
+   "csebuetnlp": "BrandTM নতুন পণ্য",
+   "bnunicode": "নতুন পণ্য",
+   "banglakit-standard": "Brand™ নতুন পণ্য",
+   "banglakit-mt": "BrandTM নতুন পণ্য"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "form-012",
+  "category": "form",
+  "input": "অামি",
+  "note": "decomposed independent aa (Unicode Table 12-11: do not use)",
+  "outputs": {
+   "csebuetnlp": "আমি",
+   "bnunicode": "আমি",
+   "banglakit-standard": "আমি",
+   "banglakit-mt": "আমি"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "form-013",
+  "category": "form",
+  "input": "ঋৃ",
+  "note": "decomposed vocalic rr (Table 12-11)",
+  "outputs": {
+   "csebuetnlp": "ঋৃ",
+   "bnunicode": "ঋ",
+   "banglakit-standard": "ৠ",
+   "banglakit-mt": "ৠ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "form-014",
+  "category": "form",
+  "input": "উা",
+  "note": "Kokborok ua: valid, must stay",
+  "outputs": {
+   "csebuetnlp": "উা",
+   "bnunicode": "উ",
+   "banglakit-standard": "উা",
+   "banglakit-mt": "উা"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "khanda_ta-001",
+  "category": "khanda_ta",
+  "input": "উত্‍সব",
+  "note": "old encoding ta+hasanta+ZWJ -> ৎ",
+  "outputs": {
+   "csebuetnlp": "উত্‍সব",
+   "bnunicode": "উতসব",
+   "banglakit-standard": "উৎসব",
+   "banglakit-mt": "উৎসব"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "khanda_ta-002",
+  "category": "khanda_ta",
+  "input": "হঠাত্‍",
+  "note": "word-final old khanda ta",
+  "outputs": {
+   "csebuetnlp": "হঠাত্‍",
+   "bnunicode": "হঠাত",
+   "banglakit-standard": "হঠাৎ",
+   "banglakit-mt": "হঠাৎ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "khanda_ta-003",
+  "category": "khanda_ta",
+  "input": "ভবিষ্যত্‍ ভাবনা",
+  "note": "old khanda ta before space",
+  "outputs": {
+   "csebuetnlp": "ভবিষ্যত্‍ ভাবনা",
+   "bnunicode": "ভবিষ্যত ভাবনা",
+   "banglakit-standard": "ভবিষ্যৎ ভাবনা",
+   "banglakit-mt": "ভবিষ্যৎ ভাবনা"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "khanda_ta-004",
+  "category": "khanda_ta",
+  "input": "সত্‍ মানুষ",
+  "note": "সৎ old encoding",
+  "outputs": {
+   "csebuetnlp": "সত্‍ মানুষ",
+   "bnunicode": "সত মানুষ",
+   "banglakit-standard": "সৎ মানুষ",
+   "banglakit-mt": "সৎ মানুষ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "khanda_ta-005",
+  "category": "khanda_ta",
+  "input": "বিদ্যুত্‍ চলে গেছে।",
+  "note": "বিদ্যুৎ old encoding",
+  "outputs": {
+   "csebuetnlp": "বিদ্যুত্‍ চলে গেছে।",
+   "bnunicode": "বিদ্যুত চলে গেছে।",
+   "banglakit-standard": "বিদ্যুৎ চলে গেছে।",
+   "banglakit-mt": "বিদ্যুৎ চলে গেছে।"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "khanda_ta-006",
+  "category": "khanda_ta",
+  "input": "চমৎকার",
+  "note": "khanda ta already U+09CE",
+  "outputs": {
+   "csebuetnlp": "চমৎকার",
+   "bnunicode": "চমৎকার",
+   "banglakit-standard": "চমৎকার",
+   "banglakit-mt": "চমৎকার"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "khanda_ta-007",
+  "category": "khanda_ta",
+  "input": "উত্তর",
+  "note": "ta+hasanta+ta conjunct, must stay",
+  "outputs": {
+   "csebuetnlp": "উত্তর",
+   "bnunicode": "উত্তর",
+   "banglakit-standard": "উত্তর",
+   "banglakit-mt": "উত্তর"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "khanda_ta-008",
+  "category": "khanda_ta",
+  "input": "ত্‌ত",
+  "note": "explicit hasanta via ZWNJ, must stay",
+  "outputs": {
+   "csebuetnlp": "ত্‌ত",
+   "bnunicode": "তত",
+   "banglakit-standard": "ত্‌ত",
+   "banglakit-mt": "ত্‌ত"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "khanda_ta-009",
+  "category": "khanda_ta",
+  "input": "হঠাত্",
+  "note": "visible hasanta, no joiner, must stay",
+  "outputs": {
+   "csebuetnlp": "হঠাত্",
+   "bnunicode": "হঠাত",
+   "banglakit-standard": "হঠাত্",
+   "banglakit-mt": "হঠাত্"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "khanda_ta-010",
+  "category": "khanda_ta",
+  "input": "উত্‍‍সব",
+  "note": "old khanda ta with doubled ZWJ (idempotence)",
+  "outputs": {
+   "csebuetnlp": "উত্‍‍সব",
+   "bnunicode": "উতসব",
+   "banglakit-standard": "উৎসব",
+   "banglakit-mt": "উৎসব"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "khanda_ta-011",
+  "category": "khanda_ta",
+  "input": "উত্​‍সব",
+  "note": "ZWSP inside old khanda ta (idempotence)",
+  "outputs": {
+   "csebuetnlp": "উত্‍সব",
+   "bnunicode": "উতসব",
+   "banglakit-standard": "উৎসব",
+   "banglakit-mt": "উৎসব"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "khanda_ta-012",
+  "category": "khanda_ta",
+  "input": "মহত্‍ ব্যক্তি",
+  "note": "মহৎ old encoding",
+  "outputs": {
+   "csebuetnlp": "মহত্‍ ব্যক্তি",
+   "bnunicode": "মহত ব্যক্তি",
+   "banglakit-standard": "মহৎ ব্যক্তি",
+   "banglakit-mt": "মহৎ ব্যক্তি"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "khanda_ta-013",
+  "category": "khanda_ta",
+  "input": "त्‍",
+  "note": "Devanagari ta half form, must stay",
+  "outputs": {
+   "csebuetnlp": "त्‍",
+   "bnunicode": "",
+   "banglakit-standard": "त्‍",
+   "banglakit-mt": "त्‍"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "khanda_ta-014",
+  "category": "khanda_ta",
+  "input": "জগত্‍বাসী",
+  "note": "old khanda ta before ba",
+  "outputs": {
+   "csebuetnlp": "জগত্‍বাসী",
+   "bnunicode": "জগতবাসী",
+   "banglakit-standard": "জগৎবাসী",
+   "banglakit-mt": "জগৎবাসী"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "zero_width-001",
+  "category": "zero_width",
+  "input": "বাং​লা",
+  "note": "ZWSP inside word",
+  "outputs": {
+   "csebuetnlp": "বাংলা",
+   "bnunicode": "বাংলা",
+   "banglakit-standard": "বাংলা",
+   "banglakit-mt": "বাংলা"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-002",
+  "category": "zero_width",
+  "input": "﻿বাংলা",
+  "note": "leading BOM",
+  "outputs": {
+   "csebuetnlp": "বাংলা",
+   "bnunicode": "বাংলা",
+   "banglakit-standard": "বাংলা",
+   "banglakit-mt": "বাংলা"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-003",
+  "category": "zero_width",
+  "input": "বাংলা﻿ ভাষা",
+  "note": "BOM mid text",
+  "outputs": {
+   "csebuetnlp": "বাংলা ভাষা",
+   "bnunicode": "বাংলা ভাষা",
+   "banglakit-standard": "বাংলা ভাষা",
+   "banglakit-mt": "বাংলা ভাষা"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-004",
+  "category": "zero_width",
+  "input": "শব্দ⁠গুলো",
+  "note": "word joiner",
+  "outputs": {
+   "csebuetnlp": "শব্দগুলো",
+   "bnunicode": "শব্দগুলো",
+   "banglakit-standard": "শব্দগুলো",
+   "banglakit-mt": "শব্দগুলো"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-005",
+  "category": "zero_width",
+  "input": "দীর্ঘ­শব্দ",
+  "note": "soft hyphen",
+  "outputs": {
+   "csebuetnlp": "দীর্ঘশব্দ",
+   "bnunicode": "দীর্ঘশব্দ",
+   "banglakit-standard": "দীর্ঘশব্দ",
+   "banglakit-mt": "দীর্ঘশব্দ"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-006",
+  "category": "zero_width",
+  "input": "র‍্যাংকিং",
+  "note": "ra+ZWJ+hasanta+ya, keep",
+  "outputs": {
+   "csebuetnlp": "র‍্যাংকিং",
+   "bnunicode": "র‍্যাংকিং",
+   "banglakit-standard": "র‍্যাংকিং",
+   "banglakit-mt": "র‍্যাংকিং"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-007",
+  "category": "zero_width",
+  "input": "র‌্যাব",
+  "note": "ra+ZWNJ+hasanta+ya (Bijoy converter style), kept as is",
+  "outputs": {
+   "csebuetnlp": "র‌্যাব",
+   "bnunicode": "র‍্যাব",
+   "banglakit-standard": "র‌্যাব",
+   "banglakit-mt": "র‌্যাব"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-008",
+  "category": "zero_width",
+  "input": "ক্‌ষ",
+  "note": "ZWNJ shows explicit hasanta, keep",
+  "outputs": {
+   "csebuetnlp": "ক্‌ষ",
+   "bnunicode": "কষ",
+   "banglakit-standard": "ক্‌ষ",
+   "banglakit-mt": "ক্‌ষ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-009",
+  "category": "zero_width",
+  "input": "ক্‌‌ষ",
+  "note": "doubled ZWNJ collapses to one",
+  "outputs": {
+   "csebuetnlp": "ক্‌‌ষ",
+   "bnunicode": "কষ",
+   "banglakit-standard": "ক্‌ষ",
+   "banglakit-mt": "ক্‌ষ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "zero_width-010",
+  "category": "zero_width",
+  "input": "র‍‍্যাব",
+  "note": "doubled ZWJ collapses to one",
+  "outputs": {
+   "csebuetnlp": "র‍‍্যাব",
+   "bnunicode": "র্যাব",
+   "banglakit-standard": "র‍্যাব",
+   "banglakit-mt": "র‍্যাব"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "zero_width-011",
+  "category": "zero_width",
+  "input": " ‍ক",
+  "note": "stray ZWJ after space",
+  "outputs": {
+   "csebuetnlp": " ‍ক",
+   "bnunicode": "ক",
+   "banglakit-standard": "ক",
+   "banglakit-mt": "ক"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "zero_width-012",
+  "category": "zero_width",
+  "input": "কথা‍ ",
+  "note": "stray ZWJ before space",
+  "outputs": {
+   "csebuetnlp": "কথা‍ ",
+   "bnunicode": "কথা",
+   "banglakit-standard": "কথা",
+   "banglakit-mt": "কথা"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "zero_width-013",
+  "category": "zero_width",
+  "input": "abc‍def",
+  "note": "ZWJ between Latin letters",
+  "outputs": {
+   "csebuetnlp": "abc‍def",
+   "bnunicode": "",
+   "banglakit-standard": "abc‍def",
+   "banglakit-mt": "abc‍def"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-014",
+  "category": "zero_width",
+  "input": "क्‍ष",
+  "note": "Devanagari half form ZWJ, keep",
+  "outputs": {
+   "csebuetnlp": "क्‍ष",
+   "bnunicode": "",
+   "banglakit-standard": "क्‍ष",
+   "banglakit-mt": "क्‍ष"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-015",
+  "category": "zero_width",
+  "input": "আমি​যাই",
+  "note": "ZWSP as word break between Bengali words",
+  "outputs": {
+   "csebuetnlp": "আমিযাই",
+   "bnunicode": "আমিযাই",
+   "banglakit-standard": "আমিযাই",
+   "banglakit-mt": "আমিযাই"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-016",
+  "category": "zero_width",
+  "input": "ক‍্য",
+  "note": "ZWJ before ya-phalaa after non-ra (allowed), keep",
+  "outputs": {
+   "csebuetnlp": "ক‍্য",
+   "bnunicode": "ক্য",
+   "banglakit-standard": "ক‍্য",
+   "banglakit-mt": "ক‍্য"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-017",
+  "category": "zero_width",
+  "input": "কা‍ক",
+  "note": "ZWJ after vowel sign, kept by rule a",
+  "outputs": {
+   "csebuetnlp": "কা‍ক",
+   "bnunicode": "কাক",
+   "banglakit-standard": "কা‍ক",
+   "banglakit-mt": "কা‍ক"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-018",
+  "category": "zero_width",
+  "input": "ক‍‌ষ",
+  "note": "mixed ZWJ+ZWNJ run",
+  "outputs": {
+   "csebuetnlp": "ক‍‌ষ",
+   "bnunicode": "কষ",
+   "banglakit-standard": "ক‍‌ষ",
+   "banglakit-mt": "ক‍‌ষ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-019",
+  "category": "zero_width",
+  "input": "​​​",
+  "note": "only ZWSPs",
+  "outputs": {
+   "csebuetnlp": "",
+   "bnunicode": "",
+   "banglakit-standard": "",
+   "banglakit-mt": ""
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-020",
+  "category": "zero_width",
+  "input": "ᳵ‌ক",
+  "note": "jihvamuliya + ZWNJ + ka (Unicode ch.12)",
+  "outputs": {
+   "csebuetnlp": "ᳵ‌ক",
+   "bnunicode": "ক",
+   "banglakit-standard": "ᳵ‌ক",
+   "banglakit-mt": "ᳵ‌ক"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "zero_width-021",
+  "category": "zero_width",
+  "input": "শুভ​নববর্ষ​২০২৬",
+  "note": "several ZWSP",
+  "outputs": {
+   "csebuetnlp": "শুভনববর্ষ২০২৬",
+   "bnunicode": "শুভনববর্ষ২০২৬",
+   "banglakit-standard": "শুভনববর্ষ২০২৬",
+   "banglakit-mt": "শুভনববর্ষ২০২৬"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "sign_order-001",
+  "category": "sign_order",
+  "input": "কঁা",
+  "note": "candrabindu before aa-kar -> কাঁ",
+  "outputs": {
+   "csebuetnlp": "কঁা",
+   "bnunicode": "কাঁ",
+   "banglakit-standard": "কাঁ",
+   "banglakit-mt": "কাঁ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-002",
+  "category": "sign_order",
+  "input": "চঁাদ",
+  "note": "candrabindu before kar চাঁদ",
+  "outputs": {
+   "csebuetnlp": "চঁাদ",
+   "bnunicode": "চাঁদ",
+   "banglakit-standard": "চাঁদ",
+   "banglakit-mt": "চাঁদ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-003",
+  "category": "sign_order",
+  "input": "গঁায়ে",
+  "note": "গাঁয়ে typed wrong",
+  "outputs": {
+   "csebuetnlp": "গঁায়ে",
+   "bnunicode": "গাঁয়ে",
+   "banglakit-standard": "গাঁয়ে",
+   "banglakit-mt": "গাঁয়ে"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-004",
+  "category": "sign_order",
+  "input": "বঁাশি",
+  "note": "বাঁশি typed wrong",
+  "outputs": {
+   "csebuetnlp": "বঁাশি",
+   "bnunicode": "বাঁশি",
+   "banglakit-standard": "বাঁশি",
+   "banglakit-mt": "বাঁশি"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-005",
+  "category": "sign_order",
+  "input": "কঁো",
+  "note": "candrabindu before decomposed o-kar",
+  "outputs": {
+   "csebuetnlp": "কঁো",
+   "bnunicode": "কোঁ",
+   "banglakit-standard": "কোঁ",
+   "banglakit-mt": "কোঁ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-006",
+  "category": "sign_order",
+  "input": "কেঁা",
+  "note": "candrabindu between halves of o-kar (F1)",
+  "outputs": {
+   "csebuetnlp": "কোঁ",
+   "bnunicode": "কেঁ",
+   "banglakit-standard": "কোঁ",
+   "banglakit-mt": "কোঁ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "sign_order-007",
+  "category": "sign_order",
+  "input": "যা়",
+  "note": "nukta after aa-kar",
+  "outputs": {
+   "csebuetnlp": "যা়",
+   "bnunicode": "য়া",
+   "banglakit-standard": "য়া",
+   "banglakit-mt": "য়া"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-008",
+  "category": "sign_order",
+  "input": "ডি়",
+  "note": "nukta after i-kar",
+  "outputs": {
+   "csebuetnlp": "ডি়",
+   "bnunicode": "ড়ি",
+   "banglakit-standard": "ড়ি",
+   "banglakit-mt": "ড়ি"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-009",
+  "category": "sign_order",
+  "input": "কাা",
+  "note": "duplicate aa-kar",
+  "outputs": {
+   "csebuetnlp": "কাা",
+   "bnunicode": "কা",
+   "banglakit-standard": "কা",
+   "banglakit-mt": "কা"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-010",
+  "category": "sign_order",
+  "input": "দেে",
+  "note": "duplicate e-kar",
+  "outputs": {
+   "csebuetnlp": "দেে",
+   "bnunicode": "দে",
+   "banglakit-standard": "দে",
+   "banglakit-mt": "দে"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-011",
+  "category": "sign_order",
+  "input": "ক্্",
+  "note": "duplicate hasanta",
+  "outputs": {
+   "csebuetnlp": "ক্্",
+   "bnunicode": "ক",
+   "banglakit-standard": "ক্",
+   "banglakit-mt": "ক্"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-012",
+  "category": "sign_order",
+  "input": "কঁঁ",
+  "note": "duplicate candrabindu",
+  "outputs": {
+   "csebuetnlp": "কঁঁ",
+   "bnunicode": "কঁ",
+   "banglakit-standard": "কঁ",
+   "banglakit-mt": "কঁ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-013",
+  "category": "sign_order",
+  "input": "রংং",
+  "note": "duplicate anusvara",
+  "outputs": {
+   "csebuetnlp": "রংং",
+   "bnunicode": "রং",
+   "banglakit-standard": "রং",
+   "banglakit-mt": "রং"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-014",
+  "category": "sign_order",
+  "input": "দুঃঃখ",
+  "note": "duplicate visarga",
+  "outputs": {
+   "csebuetnlp": "দুঃঃখ",
+   "bnunicode": "দুঃখ",
+   "banglakit-standard": "দুঃখ",
+   "banglakit-mt": "দুঃখ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-015",
+  "category": "sign_order",
+  "input": "য়়",
+  "note": "duplicate nukta",
+  "outputs": {
+   "csebuetnlp": "য়়",
+   "bnunicode": "য়",
+   "banglakit-standard": "য়",
+   "banglakit-mt": "য়"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-016",
+  "category": "sign_order",
+  "input": "কিা",
+  "note": "two different vowel signs, ambiguous, keep",
+  "outputs": {
+   "csebuetnlp": "কিা",
+   "bnunicode": "কি",
+   "banglakit-standard": "কিা",
+   "banglakit-mt": "কিা"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "sign_order-017",
+  "category": "sign_order",
+  "input": "কেু",
+  "note": "two different vowel signs, ambiguous, keep",
+  "outputs": {
+   "csebuetnlp": "কেু",
+   "bnunicode": "কে",
+   "banglakit-standard": "কেু",
+   "banglakit-mt": "কেু"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "sign_order-018",
+  "category": "sign_order",
+  "input": "বাংলাদেশ",
+  "note": "clean, must be borrowed",
+  "outputs": {
+   "csebuetnlp": "বাংলাদেশ",
+   "bnunicode": "বাংলাদেশ",
+   "banglakit-standard": "বাংলাদেশ",
+   "banglakit-mt": "বাংলাদেশ"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "sign_order-019",
+  "category": "sign_order",
+  "input": "া শুরু",
+  "note": "vowel sign with no base",
+  "outputs": {
+   "csebuetnlp": "া শুরু",
+   "bnunicode": "শুরু",
+   "banglakit-standard": "া শুরু",
+   "banglakit-mt": "া শুরু"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "sign_order-020",
+  "category": "sign_order",
+  "input": "আা",
+  "note": "vowel sign after independent vowel, keep",
+  "outputs": {
+   "csebuetnlp": "আা",
+   "bnunicode": "আ",
+   "banglakit-standard": "আা",
+   "banglakit-mt": "আা"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "sign_order-021",
+  "category": "sign_order",
+  "input": "ক্া",
+  "note": "hasanta then vowel sign, keep",
+  "outputs": {
+   "csebuetnlp": "ক্া",
+   "bnunicode": "কা",
+   "banglakit-standard": "ক্া",
+   "banglakit-mt": "ক্া"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "sign_order-022",
+  "category": "sign_order",
+  "input": "আমাার বাাড়ি",
+  "note": "duplicate kar in sentence",
+  "outputs": {
+   "csebuetnlp": "আমাার বাাড়ি",
+   "bnunicode": "আমার বাড়ি",
+   "banglakit-standard": "আমার বাড়ি",
+   "banglakit-mt": "আমার বাড়ি"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-023",
+  "category": "sign_order",
+  "input": "হঁাস",
+  "note": "হাঁস typed wrong",
+  "outputs": {
+   "csebuetnlp": "হঁাস",
+   "bnunicode": "হাঁস",
+   "banglakit-standard": "হাঁস",
+   "banglakit-mt": "হাঁস"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "sign_order-024",
+  "category": "sign_order",
+  "input": "কাঁং",
+  "note": "candrabindu and anusvara together",
+  "outputs": {
+   "csebuetnlp": "কাঁং",
+   "bnunicode": "কাঁং",
+   "banglakit-standard": "কাঁং",
+   "banglakit-mt": "কাঁং"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "nukta-001",
+  "category": "nukta",
+  "input": "য়",
+  "note": "decomposed yya",
+  "outputs": {
+   "csebuetnlp": "য়",
+   "bnunicode": "য়",
+   "banglakit-standard": "য়",
+   "banglakit-mt": "য়"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "nukta-002",
+  "category": "nukta",
+  "input": "ড়",
+  "note": "decomposed rra",
+  "outputs": {
+   "csebuetnlp": "ড়",
+   "bnunicode": "ড়",
+   "banglakit-standard": "ড়",
+   "banglakit-mt": "ড়"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "nukta-003",
+  "category": "nukta",
+  "input": "ঢ়",
+  "note": "decomposed rha",
+  "outputs": {
+   "csebuetnlp": "ঢ়",
+   "bnunicode": "ঢ়",
+   "banglakit-standard": "ঢ়",
+   "banglakit-mt": "ঢ়"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "nukta-004",
+  "category": "nukta",
+  "input": "পায়ে",
+  "note": "পায়ে decomposed",
+  "outputs": {
+   "csebuetnlp": "পায়ে",
+   "bnunicode": "পায়ে",
+   "banglakit-standard": "পায়ে",
+   "banglakit-mt": "পায়ে"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "nukta-005",
+  "category": "nukta",
+  "input": "বাড়িতে",
+  "note": "বাড়িতে decomposed",
+  "outputs": {
+   "csebuetnlp": "বাড়িতে",
+   "bnunicode": "বাড়িতে",
+   "banglakit-standard": "বাড়িতে",
+   "banglakit-mt": "বাড়িতে"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "nukta-006",
+  "category": "nukta",
+  "input": "আষাঢ় মাস",
+  "note": "আষাঢ় decomposed",
+  "outputs": {
+   "csebuetnlp": "আষাঢ় মাস",
+   "bnunicode": "আষাঢ় মাস",
+   "banglakit-standard": "আষাঢ় মাস",
+   "banglakit-mt": "আষাঢ় মাস"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "nukta-007",
+  "category": "nukta",
+  "input": "য়াড়",
+  "note": "precomposed nukta letters (NFC would decompose)",
+  "outputs": {
+   "csebuetnlp": "য়াড়",
+   "bnunicode": "য়াড়",
+   "banglakit-standard": "য়াড়",
+   "banglakit-mt": "য়াড়"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "nukta-008",
+  "category": "nukta",
+  "input": "ड़",
+  "note": "Devanagari nukta, must stay",
+  "outputs": {
+   "csebuetnlp": "ड़",
+   "bnunicode": "",
+   "banglakit-standard": "ड़",
+   "banglakit-mt": "ड़"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "nukta-009",
+  "category": "nukta",
+  "input": "ক়",
+  "note": "ka+nukta (no precomposed form), stay",
+  "outputs": {
+   "csebuetnlp": "ক়",
+   "bnunicode": "ক",
+   "banglakit-standard": "ক়",
+   "banglakit-mt": "ক়"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "nukta-010",
+  "category": "nukta",
+  "input": "হয়নি",
+  "note": "হয়নি decomposed",
+  "outputs": {
+   "csebuetnlp": "হয়নি",
+   "bnunicode": "হয়নি",
+   "banglakit-standard": "হয়নি",
+   "banglakit-mt": "হয়নি"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "nukta-011",
+  "category": "nukta",
+  "input": "ৰৱ",
+  "note": "Assamese ra and wa, must stay",
+  "outputs": {
+   "csebuetnlp": "ৰৱ",
+   "bnunicode": "রব",
+   "banglakit-standard": "ৰৱ",
+   "banglakit-mt": "ৰৱ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-001",
+  "category": "digits",
+  "input": "১২৩",
+  "note": "Bengali digits",
+  "outputs": {
+   "csebuetnlp": "১২৩",
+   "bnunicode": "১২৩",
+   "banglakit-standard": "১২৩",
+   "banglakit-mt": "১২৩"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-002",
+  "category": "digits",
+  "input": "123",
+  "note": "ASCII digits",
+  "outputs": {
+   "csebuetnlp": "123",
+   "bnunicode": "",
+   "banglakit-standard": "123",
+   "banglakit-mt": "123"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-003",
+  "category": "digits",
+  "input": "দাম ৳৫০০ টাকা",
+  "note": "taka sign + Bengali digits",
+  "outputs": {
+   "csebuetnlp": "দাম ৳৫০০ টাকা",
+   "bnunicode": "দাম ৫০০ টাকা",
+   "banglakit-standard": "দাম ৳৫০০ টাকা",
+   "banglakit-mt": "দাম ৳৫০০ টাকা"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-004",
+  "category": "digits",
+  "input": "মোবাইল: ০১৭১২৩৪৫৬৭৮",
+  "note": "BD phone in Bengali digits",
+  "outputs": {
+   "csebuetnlp": "মোবাইল: ০১৭১২৩৪৫৬৭৮",
+   "bnunicode": "মোবাইল: ০১৭১২৩৪৫৬৭৮",
+   "banglakit-standard": "মোবাইল: ০১৭১২৩৪৫৬৭৮",
+   "banglakit-mt": "মোবাইল: ০১৭১২৩৪৫৬৭৮"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-005",
+  "category": "digits",
+  "input": "Phone: +91 98300 12345",
+  "note": "IN phone ASCII",
+  "outputs": {
+   "csebuetnlp": "Phone: +91 98300 12345",
+   "bnunicode": ":",
+   "banglakit-standard": "Phone: +91 98300 12345",
+   "banglakit-mt": "Phone: +91 98300 12345"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-006",
+  "category": "digits",
+  "input": "২০২৬ সালের ১৭ ডিসেম্বর",
+  "note": "date Bengali digits",
+  "outputs": {
+   "csebuetnlp": "২০২৬ সালের ১৭ ডিসেম্বর",
+   "bnunicode": "২০২৬ সালের ১৭ ডিসেম্বর",
+   "banglakit-standard": "২০২৬ সালের ১৭ ডিসেম্বর",
+   "banglakit-mt": "২০২৬ সালের ১৭ ডিসেম্বর"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-007",
+  "category": "digits",
+  "input": "17 December 2026 তারিখে",
+  "note": "date ASCII digits in Bengali sentence",
+  "outputs": {
+   "csebuetnlp": "17 December 2026 তারিখে",
+   "bnunicode": "তারিখে",
+   "banglakit-standard": "17 December 2026 তারিখে",
+   "banglakit-mt": "17 December 2026 তারিখে"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-008",
+  "category": "digits",
+  "input": "মোট ১২,৩৪,৫৬৭ জন",
+  "note": "lakh grouping with commas",
+  "outputs": {
+   "csebuetnlp": "মোট ১২,৩৪,৫৬৭ জন",
+   "bnunicode": "মোট ১২,৩৪,৫৬৭ জন",
+   "banglakit-standard": "মোট ১২,৩৪,৫৬৭ জন",
+   "banglakit-mt": "মোট ১২,৩৪,৫৬৭ জন"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-009",
+  "category": "digits",
+  "input": "৩.১৪ আর 2.71",
+  "note": "mixed decimal numbers",
+  "outputs": {
+   "csebuetnlp": "৩.১৪ আর 2.71",
+   "bnunicode": "৩.১৪ আর .",
+   "banglakit-standard": "৩.১৪ আর 2.71",
+   "banglakit-mt": "৩.১৪ আর 2.71"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-010",
+  "category": "digits",
+  "input": "COVID-19 টিকা",
+  "note": "digits inside Latin word (D2)",
+  "outputs": {
+   "csebuetnlp": "COVID-19 টিকা",
+   "bnunicode": "- টিকা",
+   "banglakit-standard": "COVID-19 টিকা",
+   "banglakit-mt": "COVID-19 টিকা"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-011",
+  "category": "digits",
+  "input": "iPhone 15 এর দাম",
+  "note": "digits after Latin word (D2)",
+  "outputs": {
+   "csebuetnlp": "iPhone 15 এর দাম",
+   "bnunicode": "এর দাম",
+   "banglakit-standard": "iPhone 15 এর দাম",
+   "banglakit-mt": "iPhone 15 এর দাম"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-012",
+  "category": "digits",
+  "input": "০৳ ৹ ৴ ৵",
+  "note": "currency numerator signs, must stay",
+  "outputs": {
+   "csebuetnlp": "০৳ ৹ ৴ ৵",
+   "bnunicode": "০",
+   "banglakit-standard": "০৳ ৹ ৴ ৵",
+   "banglakit-mt": "০৳ ৹ ৴ ৵"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-013",
+  "category": "digits",
+  "input": "०१२",
+  "note": "Devanagari digits, must stay",
+  "outputs": {
+   "csebuetnlp": "०१२",
+   "bnunicode": "",
+   "banglakit-standard": "०१२",
+   "banglakit-mt": "०१२"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "digits-014",
+  "category": "digits",
+  "input": "১২৩abc৪৫৬",
+  "note": "Bengali digits next to Latin",
+  "outputs": {
+   "csebuetnlp": "১২৩abc৪৫৬",
+   "bnunicode": "১২৩৪৫৬",
+   "banglakit-standard": "১২৩abc৪৫৬",
+   "banglakit-mt": "১২৩abc৪৫৬"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "email-001",
+  "category": "email",
+  "input": "mail me@example.com now",
+  "note": "simple email",
+  "outputs": {
+   "csebuetnlp": "mail me@example.com now",
+   "bnunicode": ".",
+   "banglakit-standard": "mail me@example.com now",
+   "banglakit-mt": "mail me@example.com now"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "email-002",
+  "category": "email",
+  "input": "ইমেইল: info@shop.com.bd।",
+  "note": "email followed by dari",
+  "outputs": {
+   "csebuetnlp": "ইমেইল: info@shop.com.bd।",
+   "bnunicode": "ইমেইল: ..।",
+   "banglakit-standard": "ইমেইল: info@shop.com.bd।",
+   "banglakit-mt": "ইমেইল: info@shop.com.bd।"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "email-003",
+  "category": "email",
+  "input": "যোগাযোগ করুন rahim.karim+news@mail.example.in এ",
+  "note": "plus and subdomain",
+  "outputs": {
+   "csebuetnlp": "যোগাযোগ করুন rahim.karim+news@mail.example.in এ",
+   "bnunicode": "যোগাযোগ করুন ... এ",
+   "banglakit-standard": "যোগাযোগ করুন rahim.karim+news@mail.example.in এ",
+   "banglakit-mt": "যোগাযোগ করুন rahim.karim+news@mail.example.in এ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "email-004",
+  "category": "email",
+  "input": "Contact: support@bank.com.bd, sales@bank.com.bd.",
+  "note": "two emails with trailing punctuation",
+  "outputs": {
+   "csebuetnlp": "Contact: support@bank.com.bd, sales@bank.com.bd.",
+   "bnunicode": ": .., ...",
+   "banglakit-standard": "Contact: support@bank.com.bd, sales@bank.com.bd.",
+   "banglakit-mt": "Contact: support@bank.com.bd, sales@bank.com.bd."
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "email-005",
+  "category": "email",
+  "input": "@rahim আমাকে মেসেজ দিও",
+  "note": "handle, not email",
+  "outputs": {
+   "csebuetnlp": "@rahim আমাকে মেসেজ দিও",
+   "bnunicode": "আমাকে মেসেজ দিও",
+   "banglakit-standard": "@rahim আমাকে মেসেজ দিও",
+   "banglakit-mt": "@rahim আমাকে মেসেজ দিও"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "email-006",
+  "category": "email",
+  "input": "a @ b",
+  "note": "spaced at sign, not email",
+  "outputs": {
+   "csebuetnlp": "a @ b",
+   "bnunicode": "",
+   "banglakit-standard": "a @ b",
+   "banglakit-mt": "a @ b"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "email-007",
+  "category": "email",
+  "input": "আমার ইমেইল user12@x.co",
+  "note": "digits in local part",
+  "outputs": {
+   "csebuetnlp": "আমার ইমেইল user12@x.co",
+   "bnunicode": "আমার ইমেইল .",
+   "banglakit-standard": "আমার ইমেইল user12@x.co",
+   "banglakit-mt": "আমার ইমেইল user12@x.co"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "email-008",
+  "category": "email",
+  "input": "(test@example.org)",
+  "note": "email in brackets",
+  "outputs": {
+   "csebuetnlp": "(test@example.org)",
+   "bnunicode": "(.)",
+   "banglakit-standard": "(test@example.org)",
+   "banglakit-mt": "(test@example.org)"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "url-001",
+  "category": "url",
+  "input": "দেখুন https://example.com/x?a=1 এখানে",
+  "note": "URL with query between Bengali words",
+  "outputs": {
+   "csebuetnlp": "দেখুন https://example.com/x?a=1 এখানে",
+   "bnunicode": "দেখুন :.?= এখানে",
+   "banglakit-standard": "দেখুন https://example.com/x?a=1 এখানে",
+   "banglakit-mt": "দেখুন https://example.com/x?a=1 এখানে"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "url-002",
+  "category": "url",
+  "input": "www.example.com",
+  "note": "www without scheme",
+  "outputs": {
+   "csebuetnlp": "www.example.com",
+   "bnunicode": "..",
+   "banglakit-standard": "www.example.com",
+   "banglakit-mt": "www.example.com"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "url-003",
+  "category": "url",
+  "input": "https://a.com।",
+  "note": "URL followed by dari",
+  "outputs": {
+   "csebuetnlp": "https://a.com।",
+   "bnunicode": ":.।",
+   "banglakit-standard": "https://a.com।",
+   "banglakit-mt": "https://a.com।"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "url-004",
+  "category": "url",
+  "input": "লিংক: http://news.example.com.bd/article/2026/12/17.",
+  "note": "URL with trailing full stop",
+  "outputs": {
+   "csebuetnlp": "লিংক: http://news.example.com.bd/article/2026/12/17.",
+   "bnunicode": "লিংক: :....",
+   "banglakit-standard": "লিংক: http://news.example.com.bd/article/2026/12/17.",
+   "banglakit-mt": "লিংক: http://news.example.com.bd/article/2026/12/17."
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "url-005",
+  "category": "url",
+  "input": "(https://a.com)",
+  "note": "URL in parentheses",
+  "outputs": {
+   "csebuetnlp": "(https://a.com)",
+   "bnunicode": "(:.)",
+   "banglakit-standard": "(https://a.com)",
+   "banglakit-mt": "(https://a.com)"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "url-006",
+  "category": "url",
+  "input": "HTTPS://EXAMPLE.COM/PATH",
+  "note": "upper-case scheme",
+  "outputs": {
+   "csebuetnlp": "HTTPS://EXAMPLE.COM/PATH",
+   "bnunicode": ":.",
+   "banglakit-standard": "HTTPS://EXAMPLE.COM/PATH",
+   "banglakit-mt": "HTTPS://EXAMPLE.COM/PATH"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "url-007",
+  "category": "url",
+  "input": "example.com",
+  "note": "bare domain, not matched",
+  "outputs": {
+   "csebuetnlp": "example.com",
+   "bnunicode": ".",
+   "banglakit-standard": "example.com",
+   "banglakit-mt": "example.com"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "url-008",
+  "category": "url",
+  "input": "U.S. এবং U.K.",
+  "note": "abbreviations, not URLs",
+  "outputs": {
+   "csebuetnlp": "U.S. এবং U.K.",
+   "bnunicode": ".. এবং ..",
+   "banglakit-standard": "U.S. এবং U.K.",
+   "banglakit-mt": "U.S. এবং U.K."
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "url-009",
+  "category": "url",
+  "input": "https://বাংলা.বাংলা/পাতা",
+  "note": "Bengali IDN host",
+  "outputs": {
+   "csebuetnlp": "https://বাংলা.বাংলা/পাতা",
+   "bnunicode": ":বাংলা.বাংলাপাতা",
+   "banglakit-standard": "https://বাংলা.বাংলা/পাতা",
+   "banglakit-mt": "https://বাংলা.বাংলা/পাতা"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "url-010",
+  "category": "url",
+  "input": "ভিডিও দেখুন: https://youtu.be/abc123?t=45, ভালো লাগবে",
+  "note": "URL with comma after",
+  "outputs": {
+   "csebuetnlp": "ভিডিও দেখুন: https://youtu.be/abc123?t=45, ভালো লাগবে",
+   "bnunicode": "ভিডিও দেখুন: :.?=, ভালো লাগবে",
+   "banglakit-standard": "ভিডিও দেখুন: https://youtu.be/abc123?t=45, ভালো লাগবে",
+   "banglakit-mt": "ভিডিও দেখুন: https://youtu.be/abc123?t=45, ভালো লাগবে"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "url-011",
+  "category": "url",
+  "input": "https://example.com/2026/১২",
+  "note": "URL with Bengali digits in path",
+  "outputs": {
+   "csebuetnlp": "https://example.com/2026/১২",
+   "bnunicode": ":.১২",
+   "banglakit-standard": "https://example.com/2026/১২",
+   "banglakit-mt": "https://example.com/2026/১২"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "url-012",
+  "category": "url",
+  "input": "লিংক https://a.com আর ইমেইল x@a.com",
+  "note": "URL and email together",
+  "outputs": {
+   "csebuetnlp": "লিংক https://a.com আর ইমেইল x@a.com",
+   "bnunicode": "লিংক :. আর ইমেইল .",
+   "banglakit-standard": "লিংক https://a.com আর ইমেইল x@a.com",
+   "banglakit-mt": "লিংক https://a.com আর ইমেইল x@a.com"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "url-013",
+  "category": "url",
+  "input": "\"https://example.com/q\"",
+  "note": "URL in quotes",
+  "outputs": {
+   "csebuetnlp": "\"https://example.com/q\"",
+   "bnunicode": "\":.\"",
+   "banglakit-standard": "\"https://example.com/q\"",
+   "banglakit-mt": "\"https://example.com/q\""
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-001",
+  "category": "emoji",
+  "input": "ভালো 👍🏽",
+  "note": "thumbs up with skin tone",
+  "outputs": {
+   "csebuetnlp": "ভালো 👍🏽",
+   "bnunicode": "ভালো",
+   "banglakit-standard": "ভালো 👍🏽",
+   "banglakit-mt": "ভালো 👍🏽"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-002",
+  "category": "emoji",
+  "input": "👨‍👩‍👧",
+  "note": "ZWJ family",
+  "outputs": {
+   "csebuetnlp": "👨‍👩‍👧",
+   "bnunicode": "",
+   "banglakit-standard": "👨‍👩‍👧",
+   "banglakit-mt": "👨‍👩‍👧"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-003",
+  "category": "emoji",
+  "input": "🇧🇩",
+  "note": "Bangladesh flag",
+  "outputs": {
+   "csebuetnlp": "🇧🇩",
+   "bnunicode": "",
+   "banglakit-standard": "🇧🇩",
+   "banglakit-mt": "🇧🇩"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-004",
+  "category": "emoji",
+  "input": "🇮🇳 জয় হিন্দ",
+  "note": "India flag",
+  "outputs": {
+   "csebuetnlp": "🇮🇳 জয় হিন্দ",
+   "bnunicode": "জয় হিন্দ",
+   "banglakit-standard": "🇮🇳 জয় হিন্দ",
+   "banglakit-mt": "🇮🇳 জয় হিন্দ"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "emoji-005",
+  "category": "emoji",
+  "input": "123 # *",
+  "note": "digits and symbols with Emoji=Yes, not emoji",
+  "outputs": {
+   "csebuetnlp": "123 # *",
+   "bnunicode": "",
+   "banglakit-standard": "123 # *",
+   "banglakit-mt": "123 # *"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-006",
+  "category": "emoji",
+  "input": "❤️‍🔥 ভালোবাসা",
+  "note": "heart on fire: VS16 before ZWJ (Z1)",
+  "outputs": {
+   "csebuetnlp": "❤️‍🔥 ভালোবাসা",
+   "bnunicode": "ভালোবাসা",
+   "banglakit-standard": "❤️‍🔥 ভালোবাসা",
+   "banglakit-mt": "❤️‍🔥 ভালোবাসা"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-007",
+  "category": "emoji",
+  "input": "👩🏽‍💻 কাজ করছে",
+  "note": "skin tone before ZWJ (Z1)",
+  "outputs": {
+   "csebuetnlp": "👩🏽‍💻 কাজ করছে",
+   "bnunicode": "কাজ করছে",
+   "banglakit-standard": "👩🏽‍💻 কাজ করছে",
+   "banglakit-mt": "👩🏽‍💻 কাজ করছে"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-008",
+  "category": "emoji",
+  "input": "🏳️‍🌈",
+  "note": "rainbow flag VS16 before ZWJ",
+  "outputs": {
+   "csebuetnlp": "🏳️‍🌈",
+   "bnunicode": "",
+   "banglakit-standard": "🏳️‍🌈",
+   "banglakit-mt": "🏳️‍🌈"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-009",
+  "category": "emoji",
+  "input": "#️⃣ 1️⃣",
+  "note": "keycap sequences (E2)",
+  "outputs": {
+   "csebuetnlp": "#️⃣ 1️⃣",
+   "bnunicode": "",
+   "banglakit-standard": "#️⃣ 1️⃣",
+   "banglakit-mt": "#️⃣ 1️⃣"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-010",
+  "category": "emoji",
+  "input": "© ২০২৬ banglakit",
+  "note": "copyright sign text-default (E1)",
+  "outputs": {
+   "csebuetnlp": "© ২০২৬ banglakit",
+   "bnunicode": "২০২৬",
+   "banglakit-standard": "© ২০২৬ banglakit",
+   "banglakit-mt": "© ২০২৬ banglakit"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-011",
+  "category": "emoji",
+  "input": "পণ্য® আর ‼",
+  "note": "registered and double exclamation (E1)",
+  "outputs": {
+   "csebuetnlp": "পণ্য® আর !!",
+   "bnunicode": "পণ্য আর",
+   "banglakit-standard": "পণ্য® আর ‼",
+   "banglakit-mt": "পণ্য® আর !!"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-012",
+  "category": "emoji",
+  "input": "❤︎",
+  "note": "heart with text presentation selector",
+  "outputs": {
+   "csebuetnlp": "❤︎",
+   "bnunicode": "",
+   "banglakit-standard": "❤︎",
+   "banglakit-mt": "❤︎"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-013",
+  "category": "emoji",
+  "input": "ভালো👍খুব",
+  "note": "emoji between words without spaces",
+  "outputs": {
+   "csebuetnlp": "ভালো👍খুব",
+   "bnunicode": "ভালোখুব",
+   "banglakit-standard": "ভালো👍খুব",
+   "banglakit-mt": "ভালো👍খুব"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-014",
+  "category": "emoji",
+  "input": "😂😂😂 হাসি থামছে না",
+  "note": "repeated emoji",
+  "outputs": {
+   "csebuetnlp": "😂😂😂 হাসি থামছে না",
+   "bnunicode": "হাসি থামছে না",
+   "banglakit-standard": "😂😂😂 হাসি থামছে না",
+   "banglakit-mt": "😂😂😂 হাসি থামছে না"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-015",
+  "category": "emoji",
+  "input": "র‍্যাব 😀",
+  "note": "Bengali ZWJ next to emoji",
+  "outputs": {
+   "csebuetnlp": "র‍্যাব 😀",
+   "bnunicode": "র‍্যাব",
+   "banglakit-standard": "র‍্যাব 😀",
+   "banglakit-mt": "র‍্যাব 😀"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-016",
+  "category": "emoji",
+  "input": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+  "note": "tag sequence flag (England)",
+  "outputs": {
+   "csebuetnlp": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+   "bnunicode": "",
+   "banglakit-standard": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+   "banglakit-mt": "🏴󠁧󠁢󠁥󠁮󠁧󠁿"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-017",
+  "category": "emoji",
+  "input": "ঈদ মোবারক 🌙✨",
+  "note": "two emoji",
+  "outputs": {
+   "csebuetnlp": "ঈদ মোবারক 🌙✨",
+   "bnunicode": "ঈদ মোবারক",
+   "banglakit-standard": "ঈদ মোবারক 🌙✨",
+   "banglakit-mt": "ঈদ মোবারক 🌙✨"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "emoji-018",
+  "category": "emoji",
+  "input": "▶ চালু করুন",
+  "note": "play symbol text-default (E1)",
+  "outputs": {
+   "csebuetnlp": "▶ চালু করুন",
+   "bnunicode": "চালু করুন",
+   "banglakit-standard": "▶ চালু করুন",
+   "banglakit-mt": "▶ চালু করুন"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "punctuation-001",
+  "category": "punctuation",
+  "input": "কথা ।",
+  "note": "space before dari",
+  "outputs": {
+   "csebuetnlp": "কথা ।",
+   "bnunicode": "কথা ।",
+   "banglakit-standard": "কথা।",
+   "banglakit-mt": "কথা।"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "punctuation-002",
+  "category": "punctuation",
+  "input": "কথা।এরপর",
+  "note": "no space after dari",
+  "outputs": {
+   "csebuetnlp": "কথা।এরপর",
+   "bnunicode": "কথা।এরপর",
+   "banglakit-standard": "কথা। এরপর",
+   "banglakit-mt": "কথা। এরপর"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "punctuation-003",
+  "category": "punctuation",
+  "input": "কথা|",
+  "note": "ASCII pipe as dari at end",
+  "outputs": {
+   "csebuetnlp": "কথা|",
+   "bnunicode": "কথা",
+   "banglakit-standard": "কথা।",
+   "banglakit-mt": "কথা।"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "punctuation-004",
+  "category": "punctuation",
+  "input": "আমি যাব| তুমি থাকো।",
+  "note": "ASCII pipe as dari mid sentence",
+  "outputs": {
+   "csebuetnlp": "আমি যাব| তুমি থাকো।",
+   "bnunicode": "আমি যাব তুমি থাকো।",
+   "banglakit-standard": "আমি যাব। তুমি থাকো।",
+   "banglakit-mt": "আমি যাব। তুমি থাকো।"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "punctuation-005",
+  "category": "punctuation",
+  "input": "।।",
+  "note": "two dari -> double dari",
+  "outputs": {
+   "csebuetnlp": "।।",
+   "bnunicode": "।।",
+   "banglakit-standard": "॥",
+   "banglakit-mt": "॥"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "punctuation-006",
+  "category": "punctuation",
+  "input": "a|b",
+  "note": "pipe between Latin, keep",
+  "outputs": {
+   "csebuetnlp": "a|b",
+   "bnunicode": "",
+   "banglakit-standard": "a|b",
+   "banglakit-mt": "a|b"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "punctuation-007",
+  "category": "punctuation",
+  "input": "কথা |",
+  "note": "pipe after space, ambiguous, keep",
+  "outputs": {
+   "csebuetnlp": "কথা |",
+   "bnunicode": "কথা",
+   "banglakit-standard": "কথা |",
+   "banglakit-mt": "কথা |"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "punctuation-008",
+  "category": "punctuation",
+  "input": "তিনি বললেন, “হ্যাঁ।”",
+  "note": "curly double quotes, dari before closing quote",
+  "outputs": {
+   "csebuetnlp": "তিনি বললেন, \"হ্যাঁ।\"",
+   "bnunicode": "তিনি বললেন, হ্যাঁ।”",
+   "banglakit-standard": "তিনি বললেন, “হ্যাঁ।”",
+   "banglakit-mt": "তিনি বললেন, \"হ্যাঁ।\""
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "punctuation-009",
+  "category": "punctuation",
+  "input": "‘না’ বলো",
+  "note": "curly single quotes",
+  "outputs": {
+   "csebuetnlp": "'না' বলো",
+   "bnunicode": "না বলো",
+   "banglakit-standard": "‘না’ বলো",
+   "banglakit-mt": "'না' বলো"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "punctuation-010",
+  "category": "punctuation",
+  "input": "ঢাকা—কলকাতা",
+  "note": "em dash",
+  "outputs": {
+   "csebuetnlp": "ঢাকা - কলকাতা",
+   "bnunicode": "ঢাকা—কলকাতা",
+   "banglakit-standard": "ঢাকা—কলকাতা",
+   "banglakit-mt": "ঢাকা-কলকাতা"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "punctuation-011",
+  "category": "punctuation",
+  "input": "১৯৭১–২০২৬",
+  "note": "en dash between Bengali years",
+  "outputs": {
+   "csebuetnlp": "১৯৭১-২০২৬",
+   "bnunicode": "১৯৭১-২০২৬",
+   "banglakit-standard": "১৯৭১–২০২৬",
+   "banglakit-mt": "১৯৭১-২০২৬"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "punctuation-012",
+  "category": "punctuation",
+  "input": "তারপর…",
+  "note": "ellipsis",
+  "outputs": {
+   "csebuetnlp": "তারপর...",
+   "bnunicode": "তারপর",
+   "banglakit-standard": "তারপর…",
+   "banglakit-mt": "তারপর..."
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "punctuation-013",
+  "category": "punctuation",
+  "input": "আমি যাব । তুমি যাবে ।",
+  "note": "space before each dari",
+  "outputs": {
+   "csebuetnlp": "আমি যাব । তুমি যাবে ।",
+   "bnunicode": "আমি যাব । তুমি যাবে ।",
+   "banglakit-standard": "আমি যাব। তুমি যাবে।",
+   "banglakit-mt": "আমি যাব। তুমি যাবে।"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "punctuation-014",
+  "category": "punctuation",
+  "input": "ছড়া শেষ ॥",
+  "note": "double dari with space before",
+  "outputs": {
+   "csebuetnlp": "ছড়া শেষ ॥",
+   "bnunicode": "ছড়া শেষ",
+   "banglakit-standard": "ছড়া শেষ॥",
+   "banglakit-mt": "ছড়া শেষ॥"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "punctuation-015",
+  "category": "punctuation",
+  "input": "প্রশ্ন ?",
+  "note": "space before question mark",
+  "outputs": {
+   "csebuetnlp": "প্রশ্ন ?",
+   "bnunicode": "প্রশ্ন ?",
+   "banglakit-standard": "প্রশ্ন ?",
+   "banglakit-mt": "প্রশ্ন ?"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "punctuation-016",
+  "category": "punctuation",
+  "input": "কী বললে!এখনই চলো",
+  "note": "no space after exclamation",
+  "outputs": {
+   "csebuetnlp": "কী বললে!এখনই চলো",
+   "bnunicode": "কী বললে!এখনই চলো",
+   "banglakit-standard": "কী বললে!এখনই চলো",
+   "banglakit-mt": "কী বললে!এখনই চলো"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "punctuation-017",
+  "category": "punctuation",
+  "input": "don’t do that",
+  "note": "English apostrophe U+2019",
+  "outputs": {
+   "csebuetnlp": "don't do that",
+   "bnunicode": "",
+   "banglakit-standard": "don’t do that",
+   "banglakit-mt": "don't do that"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "punctuation-018",
+  "category": "punctuation",
+  "input": "।।।",
+  "note": "three dari",
+  "outputs": {
+   "csebuetnlp": "।।।",
+   "bnunicode": "।।।",
+   "banglakit-standard": "।।।",
+   "banglakit-mt": "।।।"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "punctuation-019",
+  "category": "punctuation",
+  "input": "১।২",
+  "note": "dari between digits",
+  "outputs": {
+   "csebuetnlp": "১।২",
+   "bnunicode": "১।২",
+   "banglakit-standard": "১।২",
+   "banglakit-mt": "১।২"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "punctuation-020",
+  "category": "punctuation",
+  "input": "ls | grep x",
+  "note": "shell pipe, keep",
+  "outputs": {
+   "csebuetnlp": "ls | grep x",
+   "bnunicode": "",
+   "banglakit-standard": "ls | grep x",
+   "banglakit-mt": "ls | grep x"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "whitespace-001",
+  "category": "whitespace",
+  "input": "এক  \t দুই",
+  "note": "spaces and tab",
+  "outputs": {
+   "csebuetnlp": "এক দুই",
+   "bnunicode": "এক দুই",
+   "banglakit-standard": "এক দুই",
+   "banglakit-mt": "এক দুই"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "whitespace-002",
+  "category": "whitespace",
+  "input": "এক দুই",
+  "note": "NBSP",
+  "outputs": {
+   "csebuetnlp": "এক দুই",
+   "bnunicode": "এক দুই",
+   "banglakit-standard": "এক দুই",
+   "banglakit-mt": "এক দুই"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "whitespace-003",
+  "category": "whitespace",
+  "input": "এক দুই",
+  "note": "thin space",
+  "outputs": {
+   "csebuetnlp": "এক দুই",
+   "bnunicode": "এক দুই",
+   "banglakit-standard": "এক দুই",
+   "banglakit-mt": "এক দুই"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "whitespace-004",
+  "category": "whitespace",
+  "input": "এক　দুই",
+  "note": "ideographic space",
+  "outputs": {
+   "csebuetnlp": "এক দুই",
+   "bnunicode": "এক দুই",
+   "banglakit-standard": "এক দুই",
+   "banglakit-mt": "এক দুই"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "whitespace-005",
+  "category": "whitespace",
+  "input": "এক দুই",
+  "note": "narrow NBSP",
+  "outputs": {
+   "csebuetnlp": "এক দুই",
+   "bnunicode": "এক দুই",
+   "banglakit-standard": "এক দুই",
+   "banglakit-mt": "এক দুই"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "whitespace-006",
+  "category": "whitespace",
+  "input": "a\r\nb",
+  "note": "CRLF",
+  "outputs": {
+   "csebuetnlp": "a b",
+   "bnunicode": "",
+   "banglakit-standard": "a\nb",
+   "banglakit-mt": "a\nb"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "whitespace-007",
+  "category": "whitespace",
+  "input": "a\rb",
+  "note": "lone CR",
+  "outputs": {
+   "csebuetnlp": "a b",
+   "bnunicode": "",
+   "banglakit-standard": "a\nb",
+   "banglakit-mt": "a\nb"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "whitespace-008",
+  "category": "whitespace",
+  "input": "প্রথম\n\n\n\nদ্বিতীয়",
+  "note": "four newlines -> two",
+  "outputs": {
+   "csebuetnlp": "প্রথম দ্বিতীয়",
+   "bnunicode": "প্রথম দ্বিতীয়",
+   "banglakit-standard": "প্রথম\n\nদ্বিতীয়",
+   "banglakit-mt": "প্রথম\n\nদ্বিতীয়"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "whitespace-009",
+  "category": "whitespace",
+  "input": "   ",
+  "note": "whitespace only",
+  "outputs": {
+   "csebuetnlp": " ",
+   "bnunicode": "",
+   "banglakit-standard": "",
+   "banglakit-mt": ""
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "whitespace-010",
+  "category": "whitespace",
+  "input": "  শুরু ও শেষে ফাঁকা  ",
+  "note": "leading and trailing spaces",
+  "outputs": {
+   "csebuetnlp": " শুরু ও শেষে ফাঁকা ",
+   "bnunicode": "শুরু ও শেষে ফাঁকা",
+   "banglakit-standard": "শুরু ও শেষে ফাঁকা",
+   "banglakit-mt": "শুরু ও শেষে ফাঁকা"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "whitespace-011",
+  "category": "whitespace",
+  "input": "লাইন এক   \n   লাইন দুই",
+  "note": "spaces around newline",
+  "outputs": {
+   "csebuetnlp": "লাইন এক লাইন দুই",
+   "bnunicode": "লাইন এক লাইন দুই",
+   "banglakit-standard": "লাইন এক\nলাইন দুই",
+   "banglakit-mt": "লাইন এক\nলাইন দুই"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "whitespace-012",
+  "category": "whitespace",
+  "input": "অনুচ্ছেদ এক\r\n\r\nঅনুচ্ছেদ দুই",
+  "note": "paragraph with CRLF",
+  "outputs": {
+   "csebuetnlp": "অনুচ্ছেদ এক অনুচ্ছেদ দুই",
+   "bnunicode": "অনুচ্ছেদ এক অনুচ্ছেদ দুই",
+   "banglakit-standard": "অনুচ্ছেদ এক\n\nঅনুচ্ছেদ দুই",
+   "banglakit-mt": "অনুচ্ছেদ এক\n\nঅনুচ্ছেদ দুই"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "whitespace-013",
+  "category": "whitespace",
+  "input": "এক দুই",
+  "note": "line separator U+2028",
+  "outputs": {
+   "csebuetnlp": "এক দুই",
+   "bnunicode": "এক দুই",
+   "banglakit-standard": "এক\nদুই",
+   "banglakit-mt": "এক\nদুই"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "whitespace-014",
+  "category": "whitespace",
+  "input": "\t\tকবিতার লাইন",
+  "note": "leading tabs (indentation lost)",
+  "outputs": {
+   "csebuetnlp": " কবিতার লাইন",
+   "bnunicode": "কবিতার লাইন",
+   "banglakit-standard": "কবিতার লাইন",
+   "banglakit-mt": "কবিতার লাইন"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "whitespace-015",
+  "category": "whitespace",
+  "input": "১০ টাকা",
+  "note": "NBSP between number and unit",
+  "outputs": {
+   "csebuetnlp": "১০ টাকা",
+   "bnunicode": "১০ টাকা",
+   "banglakit-standard": "১০ টাকা",
+   "banglakit-mt": "১০ টাকা"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "mixed-001",
+  "category": "mixed",
+  "input": "﻿আমি কঁাদি ।এখন https://example.com দেখো 😢",
+  "note": "BOM, candrabindu order, dari spacing, URL, emoji",
+  "outputs": {
+   "csebuetnlp": "আমি কঁাদি ।এখন https://example.com দেখো 😢",
+   "bnunicode": "আমি কাঁদি ।এখন :. দেখো",
+   "banglakit-standard": "আমি কাঁদি। এখন https://example.com দেখো 😢",
+   "banglakit-mt": "আমি কাঁদি। এখন https://example.com দেখো 😢"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "mixed-002",
+  "category": "mixed",
+  "input": "উত্‍সবে আমরা বাড়ি যাব|",
+  "note": "old khanda ta, decomposed nukta, pipe dari",
+  "outputs": {
+   "csebuetnlp": "উত্‍সবে আমরা বাড়ি যাব|",
+   "bnunicode": "উতসবে আমরা বাড়ি যাব",
+   "banglakit-standard": "উৎসবে আমরা বাড়ি যাব।",
+   "banglakit-mt": "উৎসবে আমরা বাড়ি যাব।"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "mixed-003",
+  "category": "mixed",
+  "input": "আজকের meeting টা 3 PM এ, email দিও me@x.com এ।",
+  "note": "code-mixed bn-en",
+  "outputs": {
+   "csebuetnlp": "আজকের meeting টা 3 PM এ, email দিও me@x.com এ।",
+   "bnunicode": "আজকের টা এ, দিও . এ।",
+   "banglakit-standard": "আজকের meeting টা 3 PM এ, email দিও me@x.com এ।",
+   "banglakit-mt": "আজকের meeting টা 3 PM এ, email দিও me@x.com এ।"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "mixed-004",
+  "category": "mixed",
+  "input": "ভাই, price কত? ৳১,২০০ নাকি 1200?",
+  "note": "code-mixed with both digit sets",
+  "outputs": {
+   "csebuetnlp": "ভাই, price কত? ৳১,২০০ নাকি 1200?",
+   "bnunicode": "ভাই, কত? ১,২০০ নাকি ?",
+   "banglakit-standard": "ভাই, price কত? ৳১,২০০ নাকি 1200?",
+   "banglakit-mt": "ভাই, price কত? ৳১,২০০ নাকি 1200?"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "mixed-005",
+  "category": "mixed",
+  "input": "আমি ভালো​আছি  😊\r\n",
+  "note": "NBSP, ZWSP, emoji, CRLF",
+  "outputs": {
+   "csebuetnlp": "আমি ভালোআছি 😊 ",
+   "bnunicode": "আমি ভালোআছি",
+   "banglakit-standard": "আমি ভালোআছি 😊",
+   "banglakit-mt": "আমি ভালোআছি 😊"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "mixed-006",
+  "category": "mixed",
+  "input": "দাাম  বেোশি ।",
+  "note": "duplicate kar, decomposed o-kar, space before dari",
+  "outputs": {
+   "csebuetnlp": "দাাম বেোশি ।",
+   "bnunicode": "দাম বেশি ।",
+   "banglakit-standard": "দাম বেোশি।",
+   "banglakit-mt": "দাম বেোশি।"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "mixed-007",
+  "category": "mixed",
+  "input": "র‍্যাবের অভিযান—২০২৬ সালে…",
+  "note": "ZWJ ya-phalaa, em dash, ellipsis",
+  "outputs": {
+   "csebuetnlp": "র‍্যাবের অভিযান - ২০২৬ সালে...",
+   "bnunicode": "র‍্যাবের অভিযান—২০২৬ সালে",
+   "banglakit-standard": "র‍্যাবের অভিযান—২০২৬ সালে…",
+   "banglakit-mt": "র‍্যাবের অভিযান-২০২৬ সালে..."
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "mixed-008",
+  "category": "mixed",
+  "input": "কলকাতার “দুর্গাপূজা” 🇮🇳 www.example.in",
+  "note": "bn-IN with quotes, flag, URL",
+  "outputs": {
+   "csebuetnlp": "কলকাতার \"দুর্গাপূজা\" 🇮🇳 www.example.in",
+   "bnunicode": "কলকাতার দুর্গাপূজা” ..",
+   "banglakit-standard": "কলকাতার “দুর্গাপূজা” 🇮🇳 www.example.in",
+   "banglakit-mt": "কলকাতার \"দুর্গাপূজা\" 🇮🇳 www.example.in"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "mixed-009",
+  "category": "mixed",
+  "input": "ঢাকা‌বাসী",
+  "note": "ZWNJ between letters without hasanta",
+  "outputs": {
+   "csebuetnlp": "ঢাকা‌বাসী",
+   "bnunicode": "ঢাকাবাসী",
+   "banglakit-standard": "ঢাকা‌বাসী",
+   "banglakit-mt": "ঢাকা‌বাসী"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "mixed-010",
+  "category": "mixed",
+  "input": "নতুন\tলাইন\nআর\tট্যাব",
+  "note": "tabs and newline",
+  "outputs": {
+   "csebuetnlp": "নতুন লাইন আর ট্যাব",
+   "bnunicode": "নতুন লাইন আর ট্যাব",
+   "banglakit-standard": "নতুন লাইন\nআর ট্যাব",
+   "banglakit-mt": "নতুন লাইন\nআর ট্যাব"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "mixed-011",
+  "category": "mixed",
+  "input": "শুভ জন্মদিন 🎂🎉 — তোমার জন্য অনেক শুভকামনা!",
+  "note": "emoji and em dash",
+  "outputs": {
+   "csebuetnlp": "শুভ জন্মদিন 🎂🎉 - তোমার জন্য অনেক শুভকামনা!",
+   "bnunicode": "শুভ জন্মদিন — তোমার জন্য অনেক শুভকামনা!",
+   "banglakit-standard": "শুভ জন্মদিন 🎂🎉 — তোমার জন্য অনেক শুভকামনা!",
+   "banglakit-mt": "শুভ জন্মদিন 🎂🎉 - তোমার জন্য অনেক শুভকামনা!"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "mixed-012",
+  "category": "mixed",
+  "input": "সে বললো,\"আমি আসছি\"।",
+  "note": "ASCII quote then dari",
+  "outputs": {
+   "csebuetnlp": "সে বললো,\"আমি আসছি\"।",
+   "bnunicode": "সে বললো,\"আমি আসছি\"।",
+   "banglakit-standard": "সে বললো,\"আমি আসছি\"।",
+   "banglakit-mt": "সে বললো,\"আমি আসছি\"।"
+  },
+  "agree": {
+   "bnunicode": true,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "mixed-013",
+  "category": "mixed",
+  "input": "WhatsApp: ০১৯১১-২২২৩৩৩ (সকাল ১০টা–রাত ৮টা)",
+  "note": "BD phone, en dash in times",
+  "outputs": {
+   "csebuetnlp": "WhatsApp: ০১৯১১-২২২৩৩৩ (সকাল ১০টা-রাত ৮টা)",
+   "bnunicode": ": ০১৯১১-২২২৩৩৩ (সকাল ১০টা-রাত ৮টা)",
+   "banglakit-standard": "WhatsApp: ০১৯১১-২২২৩৩৩ (সকাল ১০টা–রাত ৮টা)",
+   "banglakit-mt": "WhatsApp: ০১৯১১-২২২৩৩৩ (সকাল ১০টা-রাত ৮টা)"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": true
+  }
+ },
+ {
+  "id": "mixed-014",
+  "category": "mixed",
+  "input": "প্রধানমন্ত্রী বলেন, \"উন্নয়ন চলবে\" | সূত্র: https://news.example.com.bd",
+  "note": "pipe as separator after quote, URL",
+  "outputs": {
+   "csebuetnlp": "প্রধানমন্ত্রী বলেন, \"উন্নয়ন চলবে\" | সূত্র: https://news.example.com.bd",
+   "bnunicode": "প্রধানমন্ত্রী বলেন, \"উন্নয়ন চলবে\" সূত্র: :...",
+   "banglakit-standard": "প্রধানমন্ত্রী বলেন, \"উন্নয়ন চলবে\" | সূত্র: https://news.example.com.bd",
+   "banglakit-mt": "প্রধানমন্ত্রী বলেন, \"উন্নয়ন চলবে\" | সূত্র: https://news.example.com.bd"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": false,
+   "banglakit-mt": false
+  }
+ },
+ {
+  "id": "mixed-015",
+  "category": "mixed",
+  "input": "हिंदी और বাংলা একসাথে",
+  "note": "Devanagari and Bengali in one line",
+  "outputs": {
+   "csebuetnlp": "हिंदी और বাংলা একসাথে",
+   "bnunicode": "বাংলা একসাথে",
+   "banglakit-standard": "हिंदी और বাংলা একসাথে",
+   "banglakit-mt": "हिंदी और বাংলা একসাথে"
+  },
+  "agree": {
+   "bnunicode": false,
+   "banglakit-standard": true,
+   "banglakit-mt": true
+  }
+ }
+]

@@ -1,0 +1,21 @@
+[package]
+name = "banglakit-numwords"
+description = "Spoken-form Bengali numbers, dates, currency and time for TTS (banglakit)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["bengali", "bangla", "tts", "number-to-words", "nlp"]
+categories = ["text-processing"]
+
+[dependencies]
+banglakit-core.workspace = true
+banglakit-pii.workspace = true
+rayon.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

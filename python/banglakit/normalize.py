@@ -14,8 +14,10 @@ which rules changed a text.
 Profiles: ``"minimal"``, ``"standard"`` (default), ``"mt"``. Options (``None``
 keeps the profile's value): ``form``, ``nukta``, ``digits``, ``emails``, ``urls``,
 ``emoji``, ``punctuation``, ``collapse_whitespace``, ``disable``. An unknown
-locale, profile, option name, option value or rule id raises ``ValueError``; a
-value of the wrong type raises ``TypeError``.
+locale, profile, option value or rule id raises ``ValueError``. An unknown option
+name (keyword argument) or a value of the wrong type raises ``TypeError``, as does
+a bad ``threads`` type; ``threads`` must be between 1 and 4 x the CPU count.
+``clean_batch`` returns the input ``str`` object itself for unchanged items.
 """
 
 from banglakit._banglakit import normalize as _native

@@ -6,15 +6,25 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+readme = "../../README.md"
+keywords = ["bengali", "bangla", "nlp", "normalization", "tokenizer"]
+categories = ["text-processing"]
 
 [features]
-default = ["normalize"]
+default = ["normalize", "pii", "numwords", "translit", "tokenize"]
 normalize = ["dep:banglakit-normalize"]
-# Future features: pii, numwords, tokenize, translit
+pii = ["dep:banglakit-pii"]
+numwords = ["dep:banglakit-numwords"]
+translit = ["dep:banglakit-translit"]
+tokenize = ["dep:banglakit-tokenize"]
 
 [dependencies]
 banglakit-core.workspace = true
 banglakit-normalize = { workspace = true, optional = true }
+banglakit-pii = { workspace = true, optional = true }
+banglakit-numwords = { workspace = true, optional = true }
+banglakit-translit = { workspace = true, optional = true }
+banglakit-tokenize = { workspace = true, optional = true }
 
 [lints]
 workspace = true

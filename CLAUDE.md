@@ -19,9 +19,14 @@ Cargo.toml                  virtual workspace, members = crates/*, shared deps a
 crates/
   banglakit-core/           shared types: Locale (bn-BD default, bn-IN), Error
   banglakit-normalize/      v0.1: Unicode cleanup + LLM/MT normalizer
-  banglakit/                umbrella crate, cargo features pick modules
+  banglakit-pii/            v0.2: PII detection (regex + checksum), docs/pii.md
+  banglakit-numwords/       v0.3: numbers/dates/time/currency -> Bengali words for TTS
+                            (depends on banglakit-pii for phone/ID spans), docs/numwords.md
+  banglakit-translit/       v0.4: Avro phonetic (Latin -> Bengali), wraps the okkhor crate (MIT),
+                            keeps URLs/e-mails/non-ASCII text, docs/translit.md
+  banglakit-tokenize/       v0.4: sentence + word tokenizer (dari aware, zero-copy tokens), docs/tokenize.md
+  banglakit/                umbrella crate, cargo features pick modules (normalize, pii, numwords, translit, tokenize)
   banglakit-py/             PyO3 bindings only (cdylib `_banglakit`), publish = false
-  (later) banglakit-pii, banglakit-numwords, banglakit-tokenize, banglakit-translit
 python/banglakit/           Python package (maturin mixed layout), .pyi stubs, py.typed
 tests/python/               pytest suite for the Python API
 pyproject.toml              maturin build, abi3 wheel
@@ -93,7 +98,11 @@ maturin build --release          # abi3 wheel
     compare outputs (accuracy) and throughput (speed). It is never a dependency of the library.
   (The PyPI `csebuetnlp-normalizer` "MIT" label is a third-party repackage; ignore it.)
 - bnunicodenormalizer: MIT, (c) 2022 Bengali.AI. Porting OK (MIT is compatible with Apache-2.0); keep its MIT notice in THIRD_PARTY_NOTICES.
-- okkhor (Avro, Rust): MIT, maintained (0.10.0, 2026-08). rupantor: MPL-2.0, dormant: dependency only.
+- okkhor (Avro, Rust): MIT ("Copyright (c) 2021 Gulshanur Rahman", LICENSE.TXT checked 2026-12-17), maintained (0.10.0, 2026-08).
+  Decision (v0.4): depend on it (`okkhor = "0.10"`, no features), no rewrite; notice in THIRD_PARTY_NOTICES.
+  It panics on non-ASCII input, so only ASCII runs may reach it (see docs/translit.md).
+- rupantor: MPL-2.0, dormant: dependency only. Used only as an external oracle (Avro reference grammar)
+  when evaluating okkhor; not a dependency, nothing copied.
 - bangla-normalizer, bangla-text-normalizer: license unverified; check before use.
 
 ## Working rules

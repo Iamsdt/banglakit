@@ -1,0 +1,21 @@
+[package]
+name = "banglakit-pii"
+description = "PII detection for Bangladeshi and Indian Bengali text (banglakit)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["bengali", "bangla", "pii", "redaction", "nlp"]
+categories = ["text-processing"]
+
+[dependencies]
+banglakit-core.workspace = true
+regex.workspace = true
+rayon.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

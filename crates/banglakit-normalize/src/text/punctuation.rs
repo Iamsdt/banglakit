@@ -38,7 +38,7 @@ impl Rule for PunctuationRule {
             return Cow::Borrowed(text);
         }
         let ascii = self.style == PunctStyle::Ascii;
-        if !text.chars().any(|c| is_candidate(c, ascii)) {
+        if !may_change(text, ascii) {
             return Cow::Borrowed(text);
         }
         let out = rewrite(text, ascii);
@@ -50,20 +50,54 @@ impl Rule for PunctuationRule {
     }
 }
 
-/// True if `c` could be changed by this rule (cheap pre-scan).
-fn is_candidate(c: char, ascii: bool) -> bool {
-    matches!(c, '|' | DARI | DOUBLE_DARI)
-        || (ascii
+/// False only if [`rewrite`] would return `text` unchanged (cheap, allocation-free
+/// pre-check; true may still mean "no change").
+///
+/// Scans bytes for `|`, dari and double dari (UTF-8 `E0 A5 A4`/`E0 A5 A5`) and, in
+/// ASCII style, the curly quotes, dashes and ellipsis (`E2 80 xx`). The rewrite can
+/// only change text around one of these:
+/// - a `|` becomes a dari only after a Bengali char;
+/// - spaces are dropped only right before a dari;
+/// - two daris merge only when one directly follows another dari, or follows spaces
+///   (dropped first), or a `|` that became one;
+/// - a space is added only after a dari followed by a letter.
+///
+/// Every stage after the first sees the input unchanged unless an earlier stage
+/// already acted, which this check reports, so checking these spots in the input
+/// is enough.
+fn may_change(text: &str, ascii: bool) -> bool {
+    let bytes = text.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if b == b'|' {
+            if text[..i].chars().next_back().is_some_and(is_bengali) {
+                return true;
+            }
+        } else if b == 0xE0 && bytes.get(i + 1) == Some(&0xA5) {
+            if matches!(bytes.get(i + 2), Some(0xA4 | 0xA5)) {
+                let prev = text[..i].chars().next_back();
+                if prev.is_some_and(|p| p.is_whitespace() || p == '|' || is_dari(p)) {
+                    return true;
+                }
+                let next = text[i + 3..].chars().next();
+                if next.is_some_and(char::is_alphabetic) {
+                    return true;
+                }
+            }
+        } else if ascii
+            && b == 0xE2
+            && bytes.get(i + 1) == Some(&0x80)
             && matches!(
-                c,
-                '\u{201C}'
-                    | '\u{201D}'
-                    | '\u{2018}'
-                    | '\u{2019}'
-                    | '\u{2014}'
-                    | '\u{2013}'
-                    | '\u{2026}'
-            ))
+                bytes.get(i + 2),
+                Some(0x9C | 0x9D | 0x98 | 0x99 | 0x94 | 0x93 | 0xA6)
+            )
+        {
+            return true;
+        }
+        i += 1;
+    }
+    false
 }
 
 fn is_dari(c: char) -> bool {
@@ -245,6 +279,40 @@ mod tests {
         let st = PunctuationRule::new(PunctStyle::Standard);
         for s in ["", "কথা। এরপর", "plain", "কথা॥", "a|b"] {
             assert!(matches!(st.apply(s, &ctx), Cow::Borrowed(_)), "{s:?}");
+        }
+    }
+
+    fn punct_string() -> impl proptest::strategy::Strategy<Value = String> {
+        use proptest::prelude::*;
+        let ch = prop_oneof![
+            8 => proptest::sample::select(&[
+                DARI, DOUBLE_DARI, '|', ' ', ' ', '\u{00A0}', '\u{2009}', '\n', '\t', '\u{0995}',
+                '\u{09BE}', '\u{09E7}', '\u{0985}', 'a', '1', '.', '\u{201C}', '\u{201D}',
+                '\u{2018}', '\u{2019}', '\u{2014}', '\u{2013}', '\u{2026}', '\u{0965}',
+                '\u{0966}', '\u{0915}', '\u{00E9}',
+            ][..]),
+            1 => any::<char>(),
+        ];
+        proptest::collection::vec(ch, 0..16).prop_map(|v| v.into_iter().collect())
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::test_runner::Config {
+            cases: std::env::var("PROPTEST_CASES")
+                .ok()
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(4096),
+            failure_persistence: None,
+            ..proptest::test_runner::Config::default()
+        })]
+
+        #[test]
+        fn pre_check_never_misses_a_change(s in punct_string()) {
+            for ascii in [false, true] {
+                if !may_change(&s, ascii) {
+                    proptest::prop_assert_eq!(rewrite(&s, ascii), s.clone(), "ascii={}", ascii);
+                }
+            }
         }
     }
 }

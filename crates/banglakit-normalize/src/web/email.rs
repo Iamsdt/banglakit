@@ -8,14 +8,18 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 /// Practical subset of RFC 5322: ASCII local part, dotted ASCII domain, TLD of 2+ letters.
-/// ZWJ/ZWNJ glued to the end belong to the address: `zero_width` keeps a joiner
-/// after a Latin letter, and once the address is replaced that joiner would be
-/// stray (and a second `clean` would remove it). The URL pattern absorbs them too.
+///
+/// Bengali digits (U+09E6..=U+09EF) count as digits: `digits` (which runs later)
+/// may turn them into ASCII, and an address must be found the same way on a
+/// second `clean`. ZWJ/ZWNJ glued to the end belong to the address: `zero_width`
+/// keeps a joiner after a Latin letter, and once the address is replaced that
+/// joiner would be stray. The URL pattern absorbs them too.
 static EMAIL: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"[A-Za-z0-9._%+\-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}[\x{200C}\x{200D}]*",
-    )
-        .expect("email pattern is valid")
+    const D: &str = r"0-9\x{09E6}-\x{09EF}";
+    let pattern = format!(
+        r"[A-Za-z{D}._%+\-]+@(?:[A-Za-z{D}](?:[A-Za-z{D}\-]*[A-Za-z{D}])?\.)+[A-Za-z]{{2,}}[\x{{200C}}\x{{200D}}]*"
+    );
+    Regex::new(&pattern).expect("email pattern is valid")
 });
 
 /// Removes e-mail addresses or replaces each one with a token, as configured.
@@ -92,6 +96,14 @@ mod tests {
             "\u{0987}\u{09AE}\u{09C7}\u{0987}\u{09B2}: <EMAIL>\u{0964}"
         );
         assert_eq!(run(token(), "a.b+c@x-y.co.uk."), "<EMAIL>.");
+    }
+
+    #[test]
+    fn bengali_digits_count_as_digits() {
+        // Regression (proptest): "a@b০0www.b.org" was no address until Digits
+        // made the ০ ASCII; a second pass then found one.
+        assert_eq!(run(token(), "a@b\u{09E6}0www.b.org"), "<EMAIL>");
+        assert_eq!(run(token(), "\u{09E7}\u{09E8}@x.com"), "<EMAIL>");
     }
 
     #[test]
