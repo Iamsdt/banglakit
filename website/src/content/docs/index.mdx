@@ -29,11 +29,7 @@ hero:
       icon: external
 ---
 
-import { Card, CardGrid, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
-
-<Aside type="caution" title="Pre-alpha">
-  The API can still change and the package is not published yet: build it from source (see [Install](getting-started/install/)).
-</Aside>
+import { Card, CardGrid, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## One toolkit, five modules
 
@@ -63,14 +59,13 @@ import { Card, CardGrid, Tabs, TabItem, Aside } from '@astrojs/starlight/compone
 <Tabs syncKey="lang">
   <TabItem label="Python">
     ```bash
-    pip install banglakit        # not published yet; from source:
-    pip install maturin && maturin develop --release
+    pip install banglakit
     ```
     One abi3 wheel, Python 3.9 or newer.
   </TabItem>
   <TabItem label="Rust">
     ```bash
-    cargo add banglakit          # not published yet; use a path or git dependency for now
+    cargo add banglakit
     cargo add banglakit --no-default-features --features normalize,pii
     ```
     Cargo features pick the modules: `normalize`, `pii`, `numwords`, `translit`, `tokenize` (all on by default).

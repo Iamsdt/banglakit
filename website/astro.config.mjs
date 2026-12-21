@@ -7,9 +7,15 @@ import starlight from '@astrojs/starlight';
 // current choice as <html data-lang="..."> for the header switcher.
 const langBootstrap = `(function(){var d=document.documentElement;try{var k='starlight-synced-tabs__lang';var q=new URLSearchParams(location.search).get('lang');if(q){q=q.toLowerCase();if(q==='rust'||q==='python'){localStorage.setItem(k,q==='rust'?'Rust':'Python');}}d.dataset.lang=localStorage.getItem(k)==='Rust'?'rust':'python';}catch(e){d.dataset.lang='python';}})();`;
 
+// GitHub Pages serves the site under /banglakit/. `npm run dev` serves it at the root
+// (http://localhost:4321/) so local URLs need no prefix. All internal links are relative,
+// so both work. Override with DOCS_BASE=/ (or any path) if you host it elsewhere.
+const isDev = process.argv.includes('dev');
+const base = process.env.DOCS_BASE ?? (isDev ? '/' : '/banglakit');
+
 export default defineConfig({
   site: 'https://iamsdt.github.io',
-  base: '/banglakit',
+  base,
   integrations: [
     starlight({
       title: 'banglakit',

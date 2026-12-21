@@ -5,15 +5,11 @@ sidebar:
   order: 1
 ---
 
-import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
-
-<Aside type="caution" title="Not published yet">
-  banglakit is pre-alpha. It is not on PyPI or crates.io yet, so the commands below that say `pip install banglakit` or `cargo add banglakit` will work once the first release is out. Until then, build from the repository.
-</Aside>
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 <Tabs syncKey="lang">
   <TabItem label="Python">
-    ### From PyPI (after the first release)
+    ### From PyPI
 
     ```bash
     pip install banglakit
@@ -50,7 +46,7 @@ import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
     The wheel is a single **abi3** wheel: it works on Python 3.9 and every later version. Submodules are `banglakit.normalize`, `banglakit.pii`, `banglakit.numwords`, `banglakit.tokenize` and `banglakit.translit`. Every public function ships with `.pyi` type stubs (and a `py.typed` marker).
   </TabItem>
   <TabItem label="Rust">
-    ### From crates.io (after the first release)
+    ### From crates.io
 
     ```bash
     cargo add banglakit

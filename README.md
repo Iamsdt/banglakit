@@ -2,7 +2,7 @@
 
 Fast, transparent Bengali (Bangla) text normalization, PII detection, spoken-form numbers for TTS, Avro phonetic transliteration and sentence / word tokenization: a Rust core with a Python API. Locales `bn-BD` (default) and `bn-IN`.
 
-**Status: alpha (0.1.0).** The API can still change. Docs: https://iamsdt.github.io/banglakit/ · [Changelog](https://github.com/Iamsdt/banglakit/blob/main/CHANGELOG.md)
+**Version 0.1.0.** Docs: https://iamsdt.github.io/banglakit/ · [Changelog](https://github.com/Iamsdt/banglakit/blob/main/CHANGELOG.md)
 
 ## Install
 
